@@ -1,0 +1,54 @@
+<h1>Véhicules</h1>
+
+@switch (state()) {
+  @case ('loading') {
+    <app-spinner label="Chargement des véhicules…" />
+  }
+  @case ('error') {
+    <app-error-state title="Impossible de charger les véhicules" (retry)="retry()" />
+  }
+  @case ('success') {
+    @if (vehicles().length === 0) {
+      <app-empty-state title="Aucun véhicule enregistré" />
+    } @else {
+      <p class="form-hint" style="margin-top: 0;">{{ pagination().totalElements }} véhicule(s) en base. Un véhicule désactivé reste conservé et peut être réactivé.</p>
+      <div class="table-wrapper">
+        <table appDataTable class="data-table">
+          <thead>
+            <tr>
+              <th>Propriétaire</th>
+              <th>Véhicule</th>
+              <th>Immatriculation</th>
+              <th>Type</th>
+              <th>Places</th>
+              <th>Statut</th>
+              <th>Ajouté le</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of vehicles(); track v.id) {
+              <tr>
+                <td>{{ v.ownerName }}<small style="display:block; color: var(--color-muted)">{{ v.ownerPhone || v.ownerEmail || '' }}</small></td>
+                <td>{{ v.brand }} {{ v.model }}@if (v.color) { · {{ v.color }} }</td>
+                <td>{{ v.registrationNumber }}</td>
+                <td>{{ typeLabels[v.vehicleType] }}</td>
+                <td>{{ v.numberOfSeats }}</td>
+                <td><span [class]="v.status | statusBadge">{{ v.status | statusLabel }}</span></td>
+                <td>{{ v.createdAt | date: 'dd/MM/yyyy' }}</td>
+                <td>
+                  @if (v.status === 'ACTIVE') {
+                    <button type="button" class="btn btn--outline btn--sm" [disabled]="actingOnId() === v.id" (click)="setStatus(v, 'INACTIVE')">Désactiver</button>
+                  } @else {
+                    <button type="button" class="btn btn--primary btn--sm" [disabled]="actingOnId() === v.id" (click)="setStatus(v, 'ACTIVE')">Réactiver</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [pagination]="pagination()" (pageChange)="onPageChange($event)" />
+    }
+  }
+}

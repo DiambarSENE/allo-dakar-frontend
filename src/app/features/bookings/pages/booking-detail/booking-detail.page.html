@@ -1,0 +1,194 @@
+<section class="container" style="padding-block: 2rem; max-width: 720px;">
+  @switch (state()) {
+    @case ('loading') {
+      <app-spinner label="Chargement de votre réservation…" />
+    }
+    @case ('error') {
+      <app-error-state title="Réservation introuvable" [retryable]="false" />
+    }
+    @case ('success') {
+      @if (booking(); as b) {
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap: 0.75rem;">
+            <h1 style="margin:0;">Réservation {{ b.bookingReference }}</h1>
+            <span
+              class="badge"
+              [class.badge--success]="b.status === 'CONFIRMED' || b.status === 'COMPLETED'"
+              [class.badge--warning]="b.status === 'PENDING'"
+              [class.badge--danger]="b.status === 'CANCELLED' || b.status === 'REJECTED' || b.status === 'EXPIRED'"
+            >
+              {{ b.status | statusLabel }}
+            </span>
+          </div>
+
+          <dl class="booking-detail__list">
+            <dt>Trajet</dt>
+            <dd>{{ b.trip.departureCity }} → {{ b.trip.destinationCity }}</dd>
+            <dt>Date</dt>
+            <dd>{{ b.trip.departureDate }} à {{ b.trip.departureTime.slice(0, 5) }}</dd>
+            <dt>Places réservées</dt>
+            <dd>{{ b.numberOfSeats }}</dd>
+            <dt>Prix par place</dt>
+            <dd>{{ b.unitPrice | number: '1.0-0' }} FCFA</dd>
+            <dt>Statut du paiement</dt>
+            <dd>{{ b.paymentStatus | statusLabel }}</dd>
+            <dt>Réservée le</dt>
+            <dd>{{ b.bookedAt | date: 'medium' }}</dd>
+            @if (b.cancelledAt) {
+              <dt>Annulée le</dt>
+              <dd>{{ b.cancelledAt | date: 'medium' }}</dd>
+            }
+          </dl>
+
+          @if (b.passenger || b.driver) {
+            <div class="panel" style="margin-top: 1rem;">
+              <h2 style="margin-top:0">Parties de la réservation</h2>
+              <div class="tile-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+                @for (party of [{ role: 'Passager', info: b.passenger }, { role: 'Conducteur', info: b.driver }]; track party.role) {
+                  @if (party.info; as p) {
+                    <div>
+                      <h3 class="section-title">{{ party.role }}</h3>
+                      <strong>{{ p.firstName }} {{ p.lastName }}</strong>
+                      <div>
+                        @if (p.phone) { <a [href]="'tel:' + p.phone">{{ p.phone }}</a> } @else { <small>Téléphone non renseigné</small> }
+                      </div>
+                      @if (p.email) { <small style="color: var(--color-muted)">{{ p.email }}</small> }
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+          }
+
+          <div class="fees fees--total" aria-label="Détail du montant">
+            <div class="fees__row">
+              <span>Trajet ({{ b.numberOfSeats }} × {{ b.unitPrice | number: '1.0-0' }})</span>
+              <span>{{ b.numberOfSeats * b.unitPrice | number: '1.0-0' }} FCFA</span>
+            </div>
+            @if (b.reservationFee > 0) {
+              <div class="fees__row">
+                <span>Frais de réservation <small>une seule fois par réservation</small></span>
+                <span>{{ b.reservationFee | number: '1.0-0' }} FCFA</span>
+              </div>
+            }
+            <div class="fees__row fees__row--total">
+              <span>Total</span>
+              <strong>{{ b.totalAmount | number: '1.0-0' }} FCFA</strong>
+            </div>
+          </div>
+
+          <div style="display:flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <a class="btn btn--outline" [routerLink]="['/trips', b.trip.id]">Voir le trajet</a>
+            @if (canCancel(b) && !cancellationClosed(b)) {
+              <button type="button" class="btn btn--danger" [disabled]="cancelling()" (click)="cancel()">
+                {{ cancelling() ? 'Annulation…' : 'Annuler la réservation' }}
+              </button>
+            }
+            @if (b.status === 'CONFIRMED') {
+              <button type="button" class="btn btn--outline" (click)="shareTrip(b)">Partager mon trajet</button>
+            }
+          </div>
+
+          @if (canCancel(b) && cancellationClosed(b)) {
+            <p class="form-hint">L'annulation en ligne n'est plus possible à moins de {{ pricing.cancellationWindowHours() }} h du départ. Contactez le service client :
+              <a [href]="support.tel">{{ support.contact.phoneDisplay }}</a> ·
+              <a [href]="support.whatsapp" target="_blank" rel="noopener">WhatsApp</a> ·
+              <a [href]="support.mail">{{ support.contact.email }}</a>.
+            </p>
+          } @else if (canCancel(b) && refundPreview(b) !== null) {
+            <p class="form-hint">
+              Si vous annulez maintenant : remboursement de <strong>{{ refundPreview(b) | number: '1.0-0' }} FCFA</strong>
+              ({{ pricing.refundPercent() }} % du prix du trajet). Les frais de réservation ne sont pas remboursables.
+            </p>
+          }
+
+          @if (b.refundAmount > 0) {
+            <div class="notice" role="status" style="margin-top: 1rem;">
+              @if (b.refundedAt) {
+                <span>✓ Remboursement de <strong>{{ b.refundAmount | number: '1.0-0' }} FCFA</strong> versé le {{ b.refundedAt | date: 'dd/MM/yyyy' }}.</span>
+              } @else {
+                <span>Remboursement en ligne de <strong>{{ b.refundAmount | number: '1.0-0' }} FCFA</strong> en cours de traitement : vous recevrez une notification dès qu'il sera versé.</span>
+              }
+            </div>
+          }
+
+          @if (b.status === 'CONFIRMED' || b.status === 'COMPLETED') {
+            <div class="contact-card">
+              <div>
+                <strong>Contact du conducteur</strong>
+                <small>Partagé uniquement parce que la réservation est confirmée.</small>
+              </div>
+              @if (b.driverPhone) {
+                <a class="btn btn--outline btn--sm" [href]="'tel:' + b.driverPhone">Appeler {{ b.driverPhone }}</a>
+                <a class="btn btn--outline btn--sm" [href]="whatsappLink(b.driverPhone)" target="_blank" rel="noopener">WhatsApp</a>
+              } @else {
+                <small>Numéro non renseigné</small>
+              }
+            </div>
+          }
+
+          @if (verifyingPayment()) {
+            <div class="notice" role="status" style="margin-top: 1.5rem;">
+              <span>⏳ Nous vérifions votre paiement… Cela prend quelques secondes, ne fermez pas cette page.</span>
+            </div>
+          }
+
+          @if (canPay(b)) {
+            <div class="panel" style="margin-top: 1.5rem;">
+              <h2 style="margin-top: 0;">Payer cette réservation</h2>
+              <form [formGroup]="paymentForm" (ngSubmit)="pay()">
+                <div class="pay-methods" role="radiogroup" aria-label="Moyen de paiement">
+                  @for (method of paymentMethods(); track method) {
+                    <button type="button" role="radio" class="pay-method" [class.pay-method--active]="selectedMethod() === method"
+                            [class.pay-method--wave]="method === 'WAVE'" [class.pay-method--orange]="method === 'ORANGE_MONEY'"
+                            [attr.aria-checked]="selectedMethod() === method" (click)="selectMethod(method)">
+                      <span class="pay-method__radio" aria-hidden="true"></span>
+                      <span>{{ paymentMethodLabels[method] }}</span>
+                      @if (isProviderMethod(method)) { <small>Paiement mobile sécurisé</small> }
+                    </button>
+                  }
+                </div>
+                @if (paymentMethods().length === 0) {
+                  <p class="form-error">Aucun moyen de paiement n'est disponible pour le moment. Contactez le service client.</p>
+                }
+                <button type="submit" class="btn btn--primary btn--block" style="margin-top: 1rem;" [disabled]="paying() || paymentMethods().length === 0">
+                  {{ paying() ? 'Traitement…' : 'Payer ' + (b.totalAmount | number: '1.0-0') + ' FCFA' }}
+                </button>
+              </form>
+              @if (isProviderMethod(selectedMethod())) {
+                <p class="form-hint" style="margin: 0.75rem 0 0;">
+                  Vous serez redirigé vers {{ paymentMethodLabels[selectedMethod()] }} pour valider le paiement, puis ramené ici automatiquement.
+                </p>
+              } @else {
+                <p class="form-hint" style="margin: 0.75rem 0 0;">Paiement sécurisé par carte bancaire.</p>
+              }
+            </div>
+          }
+
+          <div class="booking-detail__report">
+            <span>Besoin d'aide avec cette réservation ?</span>
+            <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id }">Signaler un problème lié à la réservation</a>
+            @if ((b.status === 'CONFIRMED' || b.status === 'COMPLETED') && driverUserId()) {
+              <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id, reportedUserId: driverUserId(), reason: 'NO_SHOW' }">Le conducteur ne s'est pas présenté</a>
+            }
+          </div>
+
+          @if (b.status === 'COMPLETED' && driverUserId() && !reviewSubmitted()) {
+            <div class="panel" style="margin-top: 2rem;">
+              <h2 style="margin-top: 0;">Comment s'est passé votre trajet ?</h2>
+              <p class="form-hint" style="margin-top: 0;">Votre avis sur le conducteur aide les autres passagers à voyager sereinement.</p>
+              <app-review-form
+                [tripId]="b.trip.id"
+                [bookingId]="b.id"
+                [targetUserId]="driverUserId()!"
+                (submitted)="reviewSubmitted.set(true)"
+              />
+            </div>
+          } @else if (b.status === 'COMPLETED' && reviewSubmitted()) {
+            <p class="alert alert--success" style="margin-top: 1.5rem;">★ Merci pour votre avis, il aide toute la communauté !</p>
+          }
+        </div>
+      }
+    }
+  }
+</section>

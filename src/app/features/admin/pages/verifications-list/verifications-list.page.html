@@ -1,0 +1,86 @@
+<h1>Vérifications conducteurs</h1>
+
+@switch (state()) {
+  @case ('loading') {
+    <app-spinner label="Chargement des vérifications…" />
+  }
+  @case ('error') {
+    <app-error-state title="Impossible de charger les vérifications" (retry)="retry()" />
+  }
+  @case ('success') {
+    @if (drivers().length === 0) {
+      <app-empty-state title="Aucune vérification en attente" />
+    } @else {
+      <p class="form-hint" style="margin-top: 0;">Touchez un conducteur pour consulter son dossier et traiter ses pièces.</p>
+      <div class="person-grid">
+        @for (d of drivers(); track d.driverId) {
+          <button type="button" class="person-card" (click)="open(d)">
+            <span class="avatar" aria-hidden="true">{{ initials(d.name) }}</span>
+            <span class="person-card__body">
+              <strong>{{ d.name }}</strong>
+              <small>{{ d.phone || d.email || '—' }}</small>
+              <small>Dernier dépôt : {{ d.lastSubmittedAt | date: 'dd MMM yyyy' }}</small>
+            </span>
+            @if (d.toReview > 0) {
+              <span class="badge badge--warning">{{ d.toReview }} à traiter</span>
+            } @else {
+              <span class="badge badge--muted">{{ d.documents.length }} pièce(s)</span>
+            }
+          </button>
+        }
+      </div>
+      <app-pagination [pagination]="pagination()" (pageChange)="onPageChange($event)" />
+    }
+  }
+}
+
+@if (selected(); as d) {
+  <app-modal [title]="d.name" (closed)="closeDetails()">
+    <div class="form-identity" style="margin-bottom: 1rem;">
+      <span class="form-avatar" aria-hidden="true">{{ initials(d.name) }}</span>
+      <div>
+        <strong>{{ d.name }}</strong>
+        <span>{{ d.email || 'E-mail non renseigné' }}</span>
+        <span style="display:block">{{ d.phone || 'Téléphone non renseigné' }}</span>
+        @if (d.licenseNumber) { <span style="display:block">Permis n° {{ d.licenseNumber }}</span> }
+      </div>
+    </div>
+
+    <h3 class="section-title">Pièces déposées</h3>
+    <ul class="doc-list">
+      @for (v of d.documents; track v.id) {
+        <li class="doc-item">
+          <div class="doc-item__head">
+            <strong>{{ documentLabels[v.documentType] || v.documentType }}</strong>
+            <span [class]="v.status | statusBadge">{{ v.status | statusLabel }}</span>
+          </div>
+          <small>{{ v.documentNumber ? 'N° ' + v.documentNumber + ' · ' : '' }}Soumis le {{ v.submittedAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+          @if (v.rejectionReason) { <small class="form-error">Motif du rejet : {{ v.rejectionReason }}</small> }
+          @if (v.comment) { <small>Complément demandé : {{ v.comment }}</small> }
+          <div class="doc-item__actions">
+            <button type="button" class="btn btn--outline btn--sm" [disabled]="loadingPreviewId() === v.id" (click)="viewDocument(v)"><app-icon name="external" /> {{ loadingPreviewId() === v.id ? 'Ouverture…' : 'Voir le document' }}</button>
+            <button type="button" class="btn btn--primary btn--sm" [disabled]="v.status === 'APPROVED' || actingOnId() === v.id" (click)="approve(v)">{{ v.status === 'APPROVED' ? 'Approuvé ✓' : 'Approuver' }}</button>
+            <button type="button" class="btn btn--outline btn--sm" [disabled]="actingOnId() === v.id" (click)="requireMoreInfo(v)">Complément</button>
+            <button type="button" class="btn btn--danger btn--sm" [disabled]="actingOnId() === v.id" (click)="reject(v)">Rejeter</button>
+          </div>
+        </li>
+      }
+    </ul>
+    <div modal-actions>
+      <button type="button" class="btn btn--outline" (click)="closeDetails()">Fermer</button>
+    </div>
+  </app-modal>
+}
+
+@if (preview(); as p) {
+  <app-modal [title]="p.title" [wide]="true" (closed)="closePreview()">
+    @if (p.isPdf) {
+      <iframe class="doc-frame" [src]="p.safeUrl" [title]="p.title"></iframe>
+    } @else {
+      <img class="doc-image" [src]="p.url" [alt]="p.title" />
+    }
+    <div modal-actions>
+      <button type="button" class="btn btn--outline" (click)="closePreview()">Fermer l'aperçu</button>
+    </div>
+  </app-modal>
+}

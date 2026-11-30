@@ -1,0 +1,45 @@
+<section class="container" style="padding-block: 2rem;">
+  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap: wrap; gap: 1rem;">
+    <h1 style="margin:0;">Mes signalements</h1>
+    <a class="btn btn--primary" routerLink="/reports/new">Nouveau signalement</a>
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <app-spinner label="Chargement de vos signalements…" />
+    }
+    @case ('error') {
+      <app-error-state title="Impossible de charger vos signalements" (retry)="retry()" />
+    }
+    @case ('success') {
+      @if (reports().length === 0) {
+        <app-empty-state title="Vous n'avez soumis aucun signalement" />
+      } @else {
+        <div class="item-list">
+          @for (r of reports(); track r.id) {
+            <article [class]="'item-card item-card--' + (r.status | statusTone)">
+              <div class="item-card__top">
+                <div>
+                  <div class="item-card__route">{{ reasonLabels[r.reason] }}</div>
+                  <small class="item-card__ref">Envoyé le {{ r.createdAt | date: 'd MMM yyyy' }}</small>
+                </div>
+                <span [class]="r.status | statusBadge">{{ statusLabels[r.status] }}</span>
+              </div>
+              <div class="item-card__meta">
+                @if (r.reportedUserName) { <span class="chip"><app-icon name="user" /> {{ r.reportedUserName }}</span> }
+                @if (r.tripId) { <a class="chip" [routerLink]="['/trips', r.tripId]"><app-icon name="route" /> Trajet</a> }
+                @if (r.bookingId) { <a class="chip" [routerLink]="['/bookings', r.bookingId]"><app-icon name="ticket" /> Réservation</a> }
+                @if (r.reviewId) { <span class="chip"><app-icon name="star" /> Avis</span> }
+              </div>
+              @if (r.description) { <p style="margin:0; font-size:.9rem; color: var(--color-text);">{{ r.description }}</p> }
+              @if (r.resolution) {
+                <div class="item-card__foot"><small><strong>Réponse de l'équipe :</strong> {{ r.resolution }}</small></div>
+              }
+            </article>
+          }
+        </div>
+        <app-pagination [pagination]="pagination()" (pageChange)="onPageChange($event)" />
+      }
+    }
+  }
+</section>

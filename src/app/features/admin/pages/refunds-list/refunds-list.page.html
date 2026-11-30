@@ -1,0 +1,78 @@
+<h1>Remboursements</h1>
+
+<div role="tablist" aria-label="Type de remboursement" style="display:flex; gap:.5rem; margin-bottom:1rem;">
+  <button type="button" role="tab" class="btn btn--sm" [class.btn--primary]="!showDone()" [class.btn--outline]="showDone()" [attr.aria-selected]="!showDone()" (click)="selectTab(false)">À rembourser</button>
+  <button type="button" role="tab" class="btn btn--sm" [class.btn--primary]="showDone()" [class.btn--outline]="!showDone()" [attr.aria-selected]="showDone()" (click)="selectTab(true)">Déjà remboursés</button>
+</div>
+
+@switch (state()) {
+  @case ('loading') {
+    <app-spinner label="Chargement des remboursements…" />
+  }
+  @case ('error') {
+    <app-error-state title="Impossible de charger les remboursements" (retry)="retry()" />
+  }
+  @case ('success') {
+    @if (refunds().length === 0) {
+      <app-empty-state [title]="showDone() ? 'Aucun remboursement effectué pour le moment' : 'Aucun remboursement à effectuer'" />
+    } @else {
+      @if (!showDone()) {
+        <p class="form-hint" style="margin-top:0">Envoyez le montant au numéro du passager par Wave ou Orange Money, puis cliquez sur « Marquer comme remboursé ». Les frais de réservation ne sont jamais remboursés (sauf annulation par le conducteur).</p>
+      }
+      <div class="table-wrapper">
+        <table appDataTable class="data-table">
+          <thead>
+            <tr>
+              <th>Réservation</th>
+              <th>Passager</th>
+              <th>Trajet</th>
+              <th>Payé par</th>
+              <th>Montant</th>
+              <th>Annulée le</th>
+              <th>{{ showDone() ? 'Remboursé le' : '' }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of refunds(); track r.bookingId) {
+              <tr>
+                <td>{{ r.bookingReference }}</td>
+                <td>{{ r.passengerName }}<small style="display:block; color: var(--color-muted)">{{ r.passengerPhone || 'Téléphone non renseigné' }}
+                  @if (r.passengerPhone) { <button type="button" class="btn btn--outline btn--sm" style="margin-left:.4rem; padding:0 .5rem; min-height:24px;" (click)="copyPhone(r.passengerPhone)">Copier</button> }</small></td>
+                <td>{{ r.tripLabel }}</td>
+                <td>{{ r.paymentMethod ? methodLabels[r.paymentMethod] : '—' }}</td>
+                <td><strong>{{ r.refundAmount | number: '1.0-0' }} FCFA</strong></td>
+                <td>{{ r.cancelledAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>@if (showDone()) { {{ r.refundedAt | date: 'dd/MM/yyyy' }}@if (r.refundReference) { <small style="display:block">Réf. {{ r.refundReference }}</small> } }</td>
+                <td>
+                  @if (!showDone()) {
+                    <button type="button" class="btn btn--primary btn--sm" (click)="startConfirm(r)">Marquer comme remboursé</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination [pagination]="pagination()" (pageChange)="onPageChange($event)" />
+    }
+  }
+}
+
+@if (confirming(); as r) {
+  <app-modal title="Confirmer le remboursement" (closed)="cancelConfirm()">
+    <p style="margin-top:0">
+      Remboursement de <strong>{{ r.refundAmount | number: '1.0-0' }} FCFA</strong> à <strong>{{ r.passengerName }}</strong>
+      ({{ r.passengerPhone || 'téléphone non renseigné' }}) pour la réservation {{ r.bookingReference }}.
+    </p>
+    <div class="form-field">
+      <label class="form-label" for="refund-ref">Référence de la transaction <small class="form-hint">(optionnel)</small></label>
+      <input id="refund-ref" class="form-control" type="text" maxlength="100" [value]="reference()" (input)="setReference($event)" placeholder="Ex. : identifiant du transfert Wave / Orange Money" />
+      <span class="form-hint">Le passager reçoit une notification (et un SMS si activé) dès la confirmation.</span>
+    </div>
+    <div modal-actions>
+      <button type="button" class="btn btn--outline" (click)="cancelConfirm()" [disabled]="saving()">Annuler</button>
+      <button type="button" class="btn btn--primary" (click)="confirmDone()" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Le remboursement a été envoyé' }}</button>
+    </div>
+  </app-modal>
+}

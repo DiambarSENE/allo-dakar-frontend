@@ -1,0 +1,55 @@
+<section class="container" style="padding-block: 2rem;">
+  <h1>Mes réservations</h1>
+
+  @switch (state()) {
+    @case ('loading') {
+      <app-spinner label="Chargement de vos réservations…" />
+    }
+    @case ('error') {
+      <app-error-state title="Impossible de charger vos réservations" (retry)="retry()" />
+    }
+    @case ('success') {
+      @if (bookings().length === 0) {
+        <app-empty-state title="Vous n'avez aucune réservation" description="Recherchez un trajet pour réserver votre première place.">
+          <a class="btn btn--primary" routerLink="/trips">Rechercher un trajet</a>
+        </app-empty-state>
+      } @else {
+        <div class="item-list">
+          @for (booking of bookings(); track booking.id) {
+            <article [class]="'item-card item-card--' + (booking.status | statusTone)">
+              <div class="item-card__top">
+                <div>
+                  <div class="item-card__route">{{ booking.trip.departureCity }} <span class="item-card__arrow">→</span> {{ booking.trip.destinationCity }}</div>
+                  <small class="item-card__ref">Réf. {{ booking.bookingReference }}</small>
+                </div>
+                <span [class]="booking.status | statusBadge">{{ booking.status | statusLabel }}</span>
+              </div>
+              <div class="item-card__meta">
+                <span class="chip"><app-icon name="clock" /> {{ booking.trip.departureDate | date: 'EEE d MMM' }} · {{ booking.trip.departureTime.slice(0, 5) }}</span>
+                <span class="chip"><app-icon name="seat" /> {{ booking.numberOfSeats }} place{{ booking.numberOfSeats > 1 ? 's' : '' }}</span>
+                <span class="chip"><app-icon name="wallet" /> Paiement : {{ booking.paymentStatus | statusLabel }}</span>
+              </div>
+              <div class="item-card__price">{{ booking.totalAmount | number: '1.0-0' }} FCFA</div>
+              <div class="item-card__foot">
+                <a class="btn btn--outline btn--sm" [routerLink]="['/bookings', booking.id]">Voir le détail</a>
+                @if (canReview(booking)) {
+                  <button type="button" class="btn btn--primary btn--sm" [disabled]="openingId() === booking.id" (click)="openReview(booking)">★ Donner mon avis</button>
+                } @else if (booking.status === 'COMPLETED') {
+                  <span class="badge badge--success">Avis envoyé</span>
+                }
+              </div>
+            </article>
+          }
+        </div>
+        <app-pagination [pagination]="pagination()" (pageChange)="onPageChange($event)" />
+      }
+    }
+  }
+</section>
+
+@if (reviewing(); as r) {
+  <app-modal title="Votre avis sur le conducteur" (closed)="reviewing.set(null)">
+    <p style="margin-top:0">{{ r.booking.trip.departureCity }} → {{ r.booking.trip.destinationCity }} · réservation {{ r.booking.bookingReference }}</p>
+    <app-review-form [tripId]="r.booking.trip.id" [bookingId]="r.booking.id" [targetUserId]="r.driverId" (submitted)="onReviewSubmitted()" />
+  </app-modal>
+}

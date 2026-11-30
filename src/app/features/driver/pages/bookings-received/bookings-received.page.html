@@ -1,0 +1,61 @@
+<section class="container" style="padding-block: 2rem;">
+  <h1>Réservations reçues</h1>
+
+  @switch (state()) {
+    @case ('loading') {
+      <app-spinner label="Chargement des réservations…" />
+    }
+    @case ('error') {
+      <app-error-state title="Impossible de charger les réservations" (retry)="retry()" />
+    }
+    @case ('success') {
+      @if (bookings().length === 0) {
+        <app-empty-state title="Aucune réservation reçue pour le moment" />
+      } @else {
+        <div class="item-list">
+          @for (b of bookings(); track b.id) {
+            <article [class]="'item-card item-card--' + (b.status | statusTone)">
+              <div class="item-card__top">
+                <div>
+                  <div class="item-card__route">{{ b.trip.departureCity }} <span class="item-card__arrow">→</span> {{ b.trip.destinationCity }}</div>
+                  <small class="item-card__ref">Réf. {{ b.bookingReference }}</small>
+                </div>
+                <span [class]="b.status | statusBadge">{{ b.status | statusLabel }}</span>
+              </div>
+              <div class="item-card__meta">
+                <span class="chip"><app-icon name="clock" /> {{ b.trip.departureDate | date: 'EEE d MMM' }} · {{ b.trip.departureTime.slice(0, 5) }}</span>
+                <span class="chip"><app-icon name="seat" /> {{ b.numberOfSeats }} place{{ b.numberOfSeats > 1 ? 's' : '' }}</span>
+              </div>
+              <div class="item-card__price">{{ b.numberOfSeats * b.unitPrice | number: '1.0-0' }} FCFA <small>montant du trajet</small></div>
+              <div class="item-card__foot">
+                <a class="btn btn--outline btn--sm" [routerLink]="['/bookings', b.id]">Voir</a>
+                @if (b.status === 'COMPLETED') {
+                  @if (reviewedIds().has(b.id)) {
+                    <span class="badge badge--success">Passager noté</span>
+                  } @else {
+                    <button type="button" class="btn btn--primary btn--sm" (click)="reviewing.set(b)">Noter le passager</button>
+                  }
+                }
+                @if (b.passengerPhone) {
+                  <a class="btn btn--outline btn--sm" [href]="'tel:' + b.passengerPhone">Appeler</a>
+                }
+                @if (b.status === 'CONFIRMED' || b.status === 'COMPLETED') {
+                  <a class="btn btn--outline btn--sm" [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id, reportedUserId: b.passengerId, reason: 'NO_SHOW' }">Passager absent</a>
+                }
+                <a class="btn btn--outline btn--sm" [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id, reportedUserId: b.passengerId }">Signaler</a>
+              </div>
+            </article>
+          }
+        </div>
+        <app-pagination [pagination]="pagination()" (pageChange)="onPageChange($event)" />
+      }
+    }
+  }
+</section>
+
+@if (reviewing(); as r) {
+  <app-modal title="Noter le passager" (closed)="reviewing.set(null)">
+    <p style="margin-top:0">Réservation {{ r.bookingReference }} — {{ r.trip.departureCity }} → {{ r.trip.destinationCity }}</p>
+    <app-review-form audience="passenger" [tripId]="r.trip.id" [bookingId]="r.id" [targetUserId]="r.passengerId" (submitted)="onReviewSubmitted()" />
+  </app-modal>
+}

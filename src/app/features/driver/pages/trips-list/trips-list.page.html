@@ -1,0 +1,54 @@
+<section class="container" style="padding-block: 2rem;">
+  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap: wrap; gap: 1rem;">
+    <h1 style="margin:0;">Mes trajets</h1>
+    <a class="btn btn--primary" routerLink="/driver/trips/new">Publier un trajet</a>
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <app-spinner label="Chargement de vos trajets…" />
+    }
+    @case ('error') {
+      <app-error-state title="Impossible de charger vos trajets" (retry)="retry()" />
+    }
+    @case ('success') {
+      @if (trips().length === 0) {
+        <app-empty-state title="Vous n'avez publié aucun trajet" description="Créez votre premier trajet pour commencer à recevoir des réservations.">
+          <a class="btn btn--primary" routerLink="/driver/trips/new">Publier un trajet</a>
+        </app-empty-state>
+      } @else {
+        <div class="item-list">
+          @for (trip of trips(); track trip.id) {
+            <article [class]="'item-card item-card--' + (trip.status | statusTone)">
+              <div class="item-card__top">
+                <div class="item-card__route">{{ trip.departureCity }} <span class="item-card__arrow">→</span> {{ trip.destinationCity }}</div>
+                <span [class]="trip.status | statusBadge">{{ trip.status | statusLabel }}</span>
+              </div>
+              <div class="item-card__meta">
+                <span class="chip"><app-icon name="clock" /> {{ trip.departureDate | date: 'EEE d MMM' }} · {{ trip.departureTime.slice(0, 5) }}</span>
+                <span class="chip"><app-icon name="seat" /> {{ trip.availableSeats }} / {{ trip.totalSeats }} places libres</span>
+              </div>
+              <div class="item-card__price">{{ trip.pricePerSeat | number: '1.0-0' }} FCFA <small>par place</small></div>
+              <div class="item-card__foot">
+                <a class="btn btn--outline btn--sm" [routerLink]="['/trips', trip.id]">Voir</a>
+                <app-trip-passengers [tripId]="trip.id" />
+                @if (trip.status === 'DRAFT') {
+                  <a class="btn btn--outline btn--sm" [routerLink]="['/driver/trips', trip.id, 'edit']">Modifier</a>
+                  <button type="button" class="btn btn--primary btn--sm" [disabled]="publishingId() === trip.id" (click)="publish(trip)">
+                    {{ publishingId() === trip.id ? 'Publication…' : 'Publier' }}
+                  </button>
+                }
+                @if (canComplete(trip)) {
+                  <button type="button" class="btn btn--primary btn--sm" (click)="complete(trip)">Terminer le trajet</button>
+                } @else if (trip.status === 'PUBLISHED') {
+                  <button type="button" class="btn btn--danger btn--sm" (click)="cancel(trip)">Annuler</button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+        <app-pagination [pagination]="pagination()" (pageChange)="onPageChange($event)" />
+      }
+    }
+  }
+</section>

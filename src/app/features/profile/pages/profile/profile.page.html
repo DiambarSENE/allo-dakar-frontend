@@ -1,0 +1,120 @@
+<section class="container form-page form-page--narrow">
+  <div class="form-head">
+    <div>
+      <h1>Mon profil</h1>
+      <p>Gardez vos informations à jour pour que conducteurs et passagers puissent vous reconnaître.</p>
+    </div>
+  </div>
+
+  @if (state() === 'loading') {
+    <app-spinner label="Chargement de votre profil…" />
+  } @else if (state() === 'error') {
+    <div class="alert alert--danger" role="alert">Impossible de charger votre profil pour le moment.</div>
+  } @else {
+    <form class="form-card" [formGroup]="form" (ngSubmit)="save()">
+      <div class="form-section">
+        <div class="form-identity">
+          <app-avatar [userId]="me()?.id" [name]="(form.get('firstName')?.value || '') + ' ' + (form.get('lastName')?.value || '')" [version]="me()?.photoVersion" [size]="88" />
+          <div>
+            <strong>{{ form.get('firstName')?.value }} {{ form.get('lastName')?.value }}</strong>
+            <span>{{ me()?.email }}</span>
+            <span style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.5rem;">
+              <label class="btn btn--outline btn--sm" style="cursor:pointer;">
+                {{ uploading() ? 'Envoi…' : (me()?.hasPhoto ? 'Changer la photo' : 'Ajouter une photo') }}
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden [disabled]="uploading()" (change)="onPhotoSelected($event)" />
+              </label>
+              @if (me()?.hasPhoto) {
+                <button type="button" class="btn btn--outline btn--sm" [disabled]="uploading()" (click)="removePhoto()">Supprimer</button>
+              }
+            </span>
+            <span class="form-hint" style="display:block; margin-top:.35rem;">JPG, PNG ou WebP — 2 Mo maximum. Visible des autres utilisateurs connectés.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label" for="firstName">Prénom</label>
+            <input
+              id="firstName"
+              class="form-control"
+              type="text"
+              formControlName="firstName"
+              [attr.aria-invalid]="form.get('firstName')?.invalid && form.get('firstName')?.touched"
+            />
+            @if (form.get('firstName')?.hasError('required') && form.get('firstName')?.touched) {
+              <span class="form-error">Le prénom est obligatoire.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="lastName">Nom</label>
+            <input
+              id="lastName"
+              class="form-control"
+              type="text"
+              formControlName="lastName"
+              [attr.aria-invalid]="form.get('lastName')?.invalid && form.get('lastName')?.touched"
+            />
+            @if (form.get('lastName')?.hasError('required') && form.get('lastName')?.touched) {
+              <span class="form-error">Le nom est obligatoire.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="email">E-mail</label>
+            <input id="email" class="form-control" type="email" [value]="me()?.email ?? ''" disabled />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="region">Région</label>
+            <select id="region" class="form-control" formControlName="region">
+              <option value="">Non précisée</option>
+              @for (r of regions; track r) { <option [value]="r">{{ r }}</option> }
+            </select>
+          </div>
+
+          <div class="form-field form-field--full">
+            <label class="form-label" for="phone">
+              Téléphone <span class="badge" [class.badge--success]="me()?.phoneVerified" [class.badge--warning]="!me()?.phoneVerified" style="margin-left:.4rem">
+                {{ me()?.phoneVerified ? 'Vérifié ✓' : 'Non vérifié' }}
+              </span>
+            </label>
+            <input id="phone" class="form-control" type="tel" formControlName="phone" placeholder="77 123 45 67" required />
+            @if (form.controls.phone.touched && form.controls.phone.invalid) {
+              <span class="form-error">Le numéro de téléphone est obligatoire (ex. : 77 123 45 67).</span>
+            }
+            <span class="form-hint">Ce numéro est obligatoire : il reçoit vos notifications SMS (réservations, paiements) et le code de vérification.</span>
+
+            @if (!me()?.phoneVerified) {
+              <div class="contact-card" style="margin-top:.75rem;">
+                <div>
+                  <strong>Vérifiez votre numéro</strong>
+                  <small>Nous envoyons un code à 6 chiffres par SMS pour confirmer que ce numéro est bien le vôtre.</small>
+                </div>
+                <button type="button" class="btn btn--outline btn--sm" [disabled]="form.controls.phone.invalid || sendingCode() || cooldown() > 0" (click)="sendCode()">
+                  {{ sendingCode() ? 'Envoi…' : cooldown() > 0 ? 'Renvoyer dans ' + cooldown() + ' s' : (codeSent() ? 'Renvoyer le code' : 'Recevoir le code') }}
+                </button>
+              </div>
+              @if (codeSent()) {
+                <div style="display:flex; gap:.5rem; margin-top:.6rem; flex-wrap:wrap;">
+                  <input class="form-control" style="max-width:11rem; letter-spacing:.3em; text-align:center; font-weight:700;" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" formControlName="code" aria-label="Code reçu par SMS" />
+                  <button type="button" class="btn btn--primary btn--sm" [disabled]="form.controls.code.invalid || !form.controls.code.value || verifying()" (click)="verifyCode()">
+                    {{ verifying() ? 'Vérification…' : 'Valider le code' }}
+                  </button>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
+          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>
