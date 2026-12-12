@@ -6,9 +6,9 @@ import { authGuard, adminGuard, customerServiceGuard, driverGuard, moderatorGuar
  * §55/§56 : toutes les routes "produit" vivent sous PublicLayoutComponent (header adaptatif +
  * footer) — y compris celles qui nécessitent une connexion (réservation, détail réservation),
  * puisqu'elles restent des pages de navigation classique, pas un dashboard applicatif séparé.
- * Les dashboards passager/conducteur/admin (AuthenticatedLayout/AdminLayout) ne sont pas encore
- * implémentés — voir README §Roadmap ; ne pas ajouter de route pointant vers un composant
- * inexistant (§117).
+ * Les espaces connectés (passager, conducteur, admin, service client, modération) sont des
+ * groupes de routes plus bas, chacun protégé par son guard de rôle. Ne pas ajouter de route
+ * pointant vers un composant inexistant (§117).
  *
  * Chaque feature est chargée en lazy loading (loadComponent) — aucun NgModule (§2).
  */
@@ -190,7 +190,6 @@ export const routes: Routes = [
       },
       {
         path: 'driver/verification',
-        canActivate: [driverGuard],
         loadComponent: () =>
           import('./features/driver/pages/verification/verification.page').then((m) => m.DriverVerificationPage),
         title: 'Vérification conducteur — Allo Dakar',
@@ -210,6 +209,12 @@ export const routes: Routes = [
         title: 'Mes avis — Allo Dakar',
       },
       {
+        path: 'drivers/:id',
+        loadComponent: () =>
+          import('./features/drivers/pages/driver-public/driver-public.page').then((m) => m.DriverPublicPage),
+        title: 'Profil du conducteur — Allo Dakar',
+      },
+      {
         path: 'reports',
         loadComponent: () =>
           import('./features/reports/pages/report-list/report-list.page').then((m) => m.ReportListPage),
@@ -220,6 +225,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/reports/pages/report-form/report-form.page').then((m) => m.ReportFormPage),
         title: 'Nouveau signalement — Allo Dakar',
+      },
+      {
+        path: 'disputes',
+        loadComponent: () =>
+          import('./features/disputes/pages/my-disputes/my-disputes.page').then((m) => m.MyDisputesPage),
+        title: 'Mes litiges — Allo Dakar',
       },
       {
         path: 'support',

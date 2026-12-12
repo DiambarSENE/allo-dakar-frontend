@@ -10,6 +10,7 @@ import {
   TripSearchRequest,
   UpdateTripRequest,
 } from '../../../core/models/trip.model';
+import { skipErrorToast } from '../../../core/interceptors/http-context.tokens';
 import { TripPassengerResponse } from '../../../core/models/trip-passenger.model';
 
 export interface TripSearchResult {
@@ -28,7 +29,8 @@ export class TripService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/trips`;
 
-  search(criteria: TripSearchRequest): Observable<TripSearchResult> {
+  /** `silent` : pas de toast d'erreur global (affichage secondaire, ex. aperçu sur la page d'accueil). */
+  search(criteria: TripSearchRequest, options: { silent?: boolean } = {}): Observable<TripSearchResult> {
     let params = new HttpParams();
     for (const [key, value] of Object.entries(criteria)) {
       if (value !== undefined && value !== null && value !== '') {
@@ -36,7 +38,7 @@ export class TripService {
       }
     }
     return this.http
-      .get<PagedResponse<TripResponse>>(`${this.baseUrl}/search`, { params })
+      .get<PagedResponse<TripResponse>>(`${this.baseUrl}/search`, options.silent ? { params, context: skipErrorToast() } : { params })
       .pipe(map((res) => ({ trips: res.data, pagination: res.pagination })));
   }
 

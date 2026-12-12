@@ -49,13 +49,13 @@ import { SpinnerComponent } from '../spinner/spinner.component';
   `,
   styles: [`
     .passengers { display: flex; flex-direction: column; gap: .65rem; min-width: 220px; }
-    .passengers__panel { padding: .75rem; border: 1px solid var(--color-border, #e5e1d8); border-radius: .65rem; background: var(--color-surface, #fff); }
-    .passengers__empty, .passengers__error { margin: .25rem 0; color: var(--color-muted, #6b7280); }
+    .passengers__panel { padding: .75rem; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-surface); }
+    .passengers__empty, .passengers__error { margin: .25rem 0; color: var(--color-muted); }
     .passengers__error { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
     .passengers__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
     .passengers__row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
     .passengers__who { flex: 1; min-width: 140px; display: flex; flex-direction: column; }
-    .passengers__who small { color: var(--color-muted, #6b7280); font-size: .78rem; }
+    .passengers__who small { color: var(--color-muted); font-size: .78rem; }
     .passengers__row a { font-size: .8rem; }
   `],
 })

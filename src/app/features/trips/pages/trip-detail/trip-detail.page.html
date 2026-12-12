@@ -55,7 +55,7 @@
               </div>
               <div>
                 <dt><app-icon name="user" /> Conducteur</dt>
-                <dd style="display:flex; align-items:center; gap:.5rem;"><app-avatar [userId]="t.driverId" [name]="t.driverFullName" [version]="t.driverPhotoVersion" [size]="30" />{{ t.driverFullName }}</dd>
+                <dd style="display:flex; align-items:center; gap:.5rem;"><app-avatar [userId]="t.driverId" [name]="t.driverFullName" [version]="t.driverPhotoVersion" [size]="30" /><a [routerLink]="['/drivers', t.driverId]" [queryParams]="{ name: t.driverFullName }">{{ t.driverFullName }}</a></dd>
               </div>
               <div>
                 <dt><app-icon name="wallet" /> Prix par place</dt>

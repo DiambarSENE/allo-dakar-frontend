@@ -6,7 +6,7 @@ describe('status pipes', () => {
   const tone = new StatusTonePipe();
 
   it('traduit les statuts connus et garde les inconnus tels quels', () => {
-    expect(label.transform('CONFIRMED')).toBe('Confirmé');
+    expect(label.transform('CONFIRMED')).toBe('Confirmée');
     expect(label.transform('SUSPENDED')).toBe('Suspendu');
     expect(label.transform('SOMETHING_NEW')).toBe('SOMETHING_NEW');
     expect(label.transform(null)).toBe('—');

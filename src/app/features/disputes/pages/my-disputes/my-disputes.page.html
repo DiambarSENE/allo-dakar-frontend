@@ -1,0 +1,74 @@
+<section class="container form-page form-page--narrow">
+  <div class="form-head">
+    <div>
+      <h1>Mes litiges</h1>
+      <p>Un désaccord sur une réservation, un paiement ou une annulation ? Décrivez-le, notre équipe l’examine.</p>
+    </div>
+  </div>
+
+  <form class="form-card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-section">
+      <div class="form-field">
+        <label class="form-label" for="dispute-type">Type de litige</label>
+        <select id="dispute-type" class="form-control" formControlName="type">
+          @for (t of types; track t) {
+            <option [value]="t">{{ typeLabels[t] }}</option>
+          }
+        </select>
+      </div>
+
+      @if (bookings().length > 0) {
+        <div class="form-field">
+          <label class="form-label" for="dispute-booking">Réservation concernée (optionnel)</label>
+          <select id="dispute-booking" class="form-control" formControlName="bookingId">
+            <option value="">Aucune</option>
+            @for (b of bookings(); track b.id) {
+              <option [value]="b.id">{{ b.bookingReference }} — {{ b.trip.departureCity }} → {{ b.trip.destinationCity }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      <div class="form-field">
+        <label class="form-label" for="dispute-description">Description</label>
+        <textarea id="dispute-description" class="form-control" rows="5" maxlength="1000" formControlName="description"></textarea>
+        @if (form.controls.description.touched && form.controls.description.invalid) {
+          <span class="form-error">Décrivez le problème (1000 caractères maximum).</span>
+        }
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+        {{ submitting() ? 'Envoi…' : 'Envoyer le litige' }}
+      </button>
+    </div>
+  </form>
+
+  <h2 style="margin-top:2rem;">Historique</h2>
+  @switch (state()) {
+    @case ('loading') { <app-spinner label="Chargement de vos litiges…" /> }
+    @case ('error') { <app-error-state title="Impossible de charger vos litiges" (retry)="retry()" /> }
+    @case ('success') {
+      @if (disputes().length === 0) {
+        <app-empty-state title="Vous n’avez ouvert aucun litige" />
+      } @else {
+        <div class="item-list">
+          @for (d of disputes(); track d.id) {
+            <article class="item-card">
+              <div class="item-card__top">
+                <div>
+                  <div class="item-card__route">{{ typeLabels[d.type] }}</div>
+                  <small class="item-card__ref">Ouvert le {{ d.createdAt | date: 'd MMM yyyy' }}</small>
+                </div>
+                <span [class]="'badge ' + badgeClass(d.status)">{{ statusLabels[d.status] }}</span>
+              </div>
+              @if (d.description) { <p style="margin:0; font-size:.9rem;">{{ d.description }}</p> }
+              @if (d.resolution) { <p style="margin:0; font-size:.9rem;"><strong>Réponse :</strong> {{ d.resolution }}</p> }
+            </article>
+          }
+        </div>
+        <app-pagination [pagination]="pagination()" (pageChange)="onPageChange($event)" />
+      }
+    }
+  }
+</section>

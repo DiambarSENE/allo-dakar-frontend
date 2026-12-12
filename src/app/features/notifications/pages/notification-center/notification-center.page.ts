@@ -61,18 +61,18 @@ const TYPE_LABELS: Record<string, string> = {
         height: 42px;
         border-radius: 12px;
         font-size: 1.2rem;
-        color: var(--color-muted, #6b7280);
+        color: var(--color-muted);
         background: #f1efe8;
       }
 
       .notification-item--unread {
-        border-left: 4px solid var(--color-primary, #e2672a);
-        background: #fff9f3;
+        border-left: 4px solid var(--color-primary);
+        background: var(--color-primary-tint);
       }
 
       .notification-item--unread .notification-item__icon {
         color: #fff;
-        background: var(--color-primary, #e2672a);
+        background: var(--color-primary);
       }
 
       .notification-item__title {
@@ -83,13 +83,13 @@ const TYPE_LABELS: Record<string, string> = {
       .notification-item__message {
         margin: 0;
         font-size: 0.9rem;
-        color: var(--color-muted, #6b7280);
+        color: var(--color-muted);
       }
 
       .notification-item__date {
         margin: 0.4rem 0 0;
         font-size: 0.78rem;
-        color: var(--color-muted, #6b7280);
+        color: var(--color-muted);
       }
     `,
   ],

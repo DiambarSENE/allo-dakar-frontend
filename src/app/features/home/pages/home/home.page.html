@@ -38,6 +38,27 @@
   <div class="hero__decor hero__decor--two" aria-hidden="true"></div>
 </section>
 
+<section class="role-hub" aria-labelledby="role-hub-title">
+  <div class="container">
+    <p class="role-hub__kicker">Dalal ak jàmm</p>
+    <h2 id="role-hub-title" class="role-hub__title">Où allez-vous aujourd’hui ?</h2>
+    <div class="role-hub__grid">
+      <a class="role-card role-card--driver" [routerLink]="auth.isDriver() ? '/driver' : '/driver/verification'">
+        <span class="role-card__tag"><app-icon name="car" /> Trajets conducteurs</span>
+        <strong>Je suis conducteur</strong>
+        <span>{{ auth.isDriver() ? 'Publiez votre premier départ dès maintenant.' : 'Devenez conducteur et proposez vos trajets.' }}</span>
+        <span class="role-card__go" aria-hidden="true"><app-icon name="arrow" /></span>
+      </a>
+      <a class="role-card role-card--passenger" routerLink="/trips">
+        <span class="role-card__tag"><app-icon name="users" /> Trajets passagers</span>
+        <strong>Je suis passager</strong>
+        <span>Parcourez les trajets disponibles et trouvez celui qui vous convient.</span>
+        <span class="role-card__go" aria-hidden="true"><app-icon name="search" /></span>
+      </a>
+    </div>
+  </div>
+</section>
+
 <section class="intro-strip" aria-label="Les avantages du covoiturage">
   <div class="container intro-strip__inner">
     <div><span class="intro-strip__icon" aria-hidden="true"><app-icon name="wallet" /></span><span><strong>Moins de frais</strong><small>Partagez les dépenses du trajet</small></span></div>
@@ -70,6 +91,24 @@
   </div>
 </section>
 
+
+@if (upcomingTrips().length > 0) {
+  <section class="mk-section">
+    <div class="container">
+      <div class="mk-head">
+        <span class="kicker">Prochains départs</span>
+        <h2>Des trajets disponibles maintenant</h2>
+        <p>Réservez en quelques clics ou affinez votre recherche.</p>
+      </div>
+      <div class="item-list">
+        @for (t of upcomingTrips(); track t.id) {
+          <app-trip-card [trip]="t" />
+        }
+      </div>
+      <p style="text-align:center; margin-top:1.25rem;"><a class="btn btn--outline" routerLink="/trips">Voir tous les trajets</a></p>
+    </div>
+  </section>
+}
 
 <section class="mk-section">
   <div class="container">
@@ -119,11 +158,11 @@
       </ul>
     </div>
     <div class="price-split__card" aria-label="Exemple de tarif">
-      <h3>Exemple pour 2 places à 3 000 FCFA</h3>
+      <h3>Exemple pour {{ exampleSeats }} places à {{ exampleUnitPrice | number: '1.0-0' }} FCFA</h3>
       <div class="fees fees--total">
-        <div class="fees__row"><span>Trajet (2 × 3 000)</span><span>6 000 FCFA</span></div>
+        <div class="fees__row"><span>Trajet ({{ exampleSeats }} × {{ exampleUnitPrice | number: '1.0-0' }})</span><span>{{ exampleSeats * exampleUnitPrice | number: '1.0-0' }} FCFA</span></div>
         <div class="fees__row"><span>Frais de réservation</span><span>{{ pricing.reservationFee() | number: '1.0-0' }} FCFA</span></div>
-        <div class="fees__row fees__row--total"><span>Total à payer</span><strong>{{ 6000 + pricing.reservationFee() | number: '1.0-0' }} FCFA</strong></div>
+        <div class="fees__row fees__row--total"><span>Total à payer</span><strong>{{ exampleSeats * exampleUnitPrice + pricing.reservationFee() | number: '1.0-0' }} FCFA</strong></div>
       </div>
     </div>
   </div>

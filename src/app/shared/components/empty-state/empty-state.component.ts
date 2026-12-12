@@ -18,12 +18,12 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       .empty-state {
         text-align: center;
         padding: 2.5rem 1.5rem;
-        color: var(--color-muted, #6b7280);
+        color: var(--color-muted);
       }
 
       .empty-state__title {
         font-weight: 600;
-        color: var(--color-text, #1f2a24);
+        color: var(--color-text);
         margin-bottom: 0.25rem;
       }
 

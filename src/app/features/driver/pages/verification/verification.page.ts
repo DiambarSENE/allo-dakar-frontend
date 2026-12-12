@@ -11,7 +11,7 @@ const STATUS_LABELS: Record<string, string> = {
   PENDING: 'En attente de soumission',
   UNDER_REVIEW: "En cours d'examen",
   VERIFIED: 'Vérifié',
-  REJECTED: 'Rejeté',
+  REJECTED: 'Refusée',
   REQUIRES_MORE_INFORMATION: 'Informations complémentaires requises',
 };
 

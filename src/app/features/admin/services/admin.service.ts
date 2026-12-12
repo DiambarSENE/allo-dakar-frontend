@@ -12,6 +12,7 @@ import { TripResponse } from '../../../core/models/trip.model';
 import { BookingResponse } from '../../../core/models/booking.model';
 import { PaymentResponse } from '../../../core/models/payment.model';
 import { ReportResponse, ResolveReportRequest } from '../../../core/models/report.model';
+import { DisputeResponse, ResolveDisputeRequest } from '../../../core/models/dispute.model';
 import { ReviewResponse } from '../../../core/models/review.model';
 import { ReviewVerificationRequest, VerificationResponse } from '../../../core/models/verification.model';
 
@@ -158,5 +159,18 @@ export class AdminService {
     return this.http
       .post<ApiResponse<void>>(`${this.moderationUrl}/reviews/${id}/moderate`, {}, { params })
       .pipe(map(() => undefined));
+  }
+
+  /** Litiges : résolution / rejet réservés à ADMIN (AdminController), consultation côté service client. */
+  resolveDispute(id: string, request: ResolveDisputeRequest = {}): Observable<DisputeResponse> {
+    return this.http
+      .post<ApiResponse<DisputeResponse>>(`${this.baseUrl}/disputes/${id}/resolve`, request)
+      .pipe(map((res) => res.data));
+  }
+
+  rejectDispute(id: string, request: ResolveDisputeRequest = {}): Observable<DisputeResponse> {
+    return this.http
+      .post<ApiResponse<DisputeResponse>>(`${this.baseUrl}/disputes/${id}/reject`, request)
+      .pipe(map((res) => res.data));
   }
 }

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { UserService } from '../../services/user.service';
@@ -24,6 +25,8 @@ type LoadState = 'loading' | 'success' | 'error';
 })
 export class ProfilePage {
   private readonly toast = inject(ToastService);
+  /** Vrai quand on arrive ici parce que le compte n'a pas encore de numéro de téléphone (voir AuthenticatedLayoutComponent). */
+  protected readonly phoneRequired = inject(ActivatedRoute).snapshot.queryParamMap.get('phone') === 'required';
   private readonly photos = inject(PhotoService);
   private readonly current = inject(CurrentUserService);
 

@@ -21,6 +21,9 @@ import { BookingResponse } from '../../../../core/models/booking.model';
 
 type LoadState = 'loading' | 'success' | 'error';
 
+/** Statuts de réservation qui comptent comme « déjà réservé » pour ce trajet. */
+const ACTIVE_BOOKING_STATUSES: readonly string[] = ['PENDING', 'CONFIRMED', 'COMPLETED'];
+
 const TRIP_STATUS_LABELS: Record<string, string> = {
   DRAFT: 'Brouillon',
   PUBLISHED: 'Publié',
@@ -85,7 +88,7 @@ export class TripDetailPage {
   protected readonly activeBooking = computed(() => {
     const booking = this.existingBooking();
     if (!booking) return null;
-    return ['PENDING', 'CONFIRMED', 'COMPLETED'].includes(booking.status) ? booking : null;
+    return ACTIVE_BOOKING_STATUSES.includes(booking.status) ? booking : null;
   });
 
   protected readonly canReserve = computed(() => {
@@ -165,7 +168,7 @@ export class TripDetailPage {
       next: ({ bookings }) => {
         const booking = bookings
           .filter((item) => item.trip.id === tripId)
-          .filter((item) => ['PENDING', 'CONFIRMED', 'COMPLETED'].includes(item.status))
+          .filter((item) => ACTIVE_BOOKING_STATUSES.includes(item.status))
           .sort((a, b) => b.bookedAt.localeCompare(a.bookedAt))[0] ?? null;
         this.existingBooking.set(booking);
         this.reservationCheckLoading.set(false);

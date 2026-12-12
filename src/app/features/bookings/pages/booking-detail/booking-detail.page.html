@@ -168,6 +168,7 @@
           <div class="booking-detail__report">
             <span>Besoin d'aide avec cette réservation ?</span>
             <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id }">Signaler un problème lié à la réservation</a>
+            <a [routerLink]="['/disputes']" [queryParams]="{ bookingId: b.id }">Ouvrir un litige (paiement, annulation…)</a>
             @if ((b.status === 'CONFIRMED' || b.status === 'COMPLETED') && driverUserId()) {
               <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id, reportedUserId: driverUserId(), reason: 'NO_SHOW' }">Le conducteur ne s'est pas présenté</a>
             }

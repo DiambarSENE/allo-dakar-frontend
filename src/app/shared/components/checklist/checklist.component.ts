@@ -40,18 +40,18 @@ export interface ChecklistStep {
     }
   `,
   styles: [`
-    .steps__count { font-weight: 700; font-size: 0.85rem; color: var(--color-muted, #6b7280); }
+    .steps__count { font-weight: 700; font-size: 0.85rem; color: var(--color-muted); }
     .progress { margin-bottom: 1rem; }
     .steps__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-    .steps__item { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0.9rem; border-radius: 14px; border: 1px solid var(--color-border, #e5e1d8); }
-    .steps__item--next { border-color: #e2672a; background: #fff6ef; }
+    .steps__item { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0.9rem; border-radius: 14px; border: 1px solid var(--color-border); }
+    .steps__item--next { border-color: var(--color-primary); background: var(--color-primary-tint); }
     .steps__item--done { opacity: 0.7; }
-    .steps__dot { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; font-weight: 800; font-size: 0.85rem; background: #efece4; color: #59645e; }
-    .steps__item--next .steps__dot { background: #e2672a; color: #fff; }
-    .steps__item--done .steps__dot { background: #1a7f4e; color: #fff; }
+    .steps__dot { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; font-weight: 800; font-size: 0.85rem; background: #efece4; color: var(--color-muted); }
+    .steps__item--next .steps__dot { background: var(--color-primary); color: #fff; }
+    .steps__item--done .steps__dot { background: var(--color-success); color: #fff; }
     .steps__text { flex: 1; min-width: 0; }
     .steps__text strong { display: block; font-size: 0.92rem; }
-    .steps__text small { color: var(--color-muted, #6b7280); font-size: 0.8rem; }
+    .steps__text small { color: var(--color-muted); font-size: 0.8rem; }
     .steps__item--done strong { text-decoration: line-through; }
     @media (max-width: 520px) { .steps__item { flex-wrap: wrap; } .steps__item .btn { width: 100%; justify-content: center; } }
   `],

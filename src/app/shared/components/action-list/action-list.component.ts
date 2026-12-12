@@ -45,14 +45,14 @@ export interface ActionItem {
   `,
   styles: [`
     .todo__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-    .todo__item { display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 0.9rem; border: 1px solid var(--color-border, #e5e1d8); border-radius: 14px; background: #fffdf8; }
+    .todo__item { display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 0.9rem; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-primary-tint); }
     .todo__icon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; font-size: 1.2rem; }
-    .todo__icon--warning { color: #b8860b; background: #fff3d6; }
-    .todo__icon--info { color: #2563eb; background: #e6eeff; }
-    .todo__icon--success { color: #1a7f4e; background: #dff3e8; }
+    .todo__icon--warning { color: var(--color-warning); background: var(--color-accent-light); }
+    .todo__icon--info { color: var(--color-info); background: #e6eeff; }
+    .todo__icon--success { color: var(--color-success); background: #dff3e8; }
     .todo__text { flex: 1; min-width: 0; }
     .todo__text strong { display: block; font-size: 0.92rem; }
-    .todo__text small { display: block; color: var(--color-muted, #6b7280); font-size: 0.8rem; }
+    .todo__text small { display: block; color: var(--color-muted); font-size: 0.8rem; }
     @media (max-width: 520px) { .todo__item { flex-wrap: wrap; } .todo__item .btn { width: 100%; justify-content: center; } }
   `],
 })

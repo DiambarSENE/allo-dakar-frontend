@@ -23,7 +23,7 @@ import { initials } from '../../utils/user-display';
     :host { display: inline-flex; flex-shrink: 0; border-radius: 50%; overflow: hidden; }
     .avatar-img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-fallback { display: grid; place-items: center; width: 100%; height: 100%; font-weight: 700; letter-spacing: .02em;
-      color: var(--color-secondary-dark, #0a4f44); background: #d8efe9; }
+      color: var(--color-secondary-dark); background: #d8efe9; }
   `],
 })
 export class AvatarComponent {

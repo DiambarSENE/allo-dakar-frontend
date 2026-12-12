@@ -23,13 +23,13 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     :host { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1rem; }
     .modal__backdrop { position: absolute; inset: 0; background: rgba(31, 42, 36, .5); }
     .modal__panel { position: relative; width: min(32rem, 100%); max-height: calc(100dvh - 2rem); display: flex; flex-direction: column;
-      background: var(--color-surface, #fff); border-radius: var(--radius-lg, 16px); box-shadow: 0 12px 32px rgba(31,42,36,.25); }
+      background: var(--color-surface); border-radius: var(--radius-lg, 16px); box-shadow: 0 12px 32px rgba(31,42,36,.25); }
     .modal__panel--wide { width: min(60rem, 100%); }
-    .modal__header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--color-border, #e5e1d8); }
+    .modal__header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--color-border); }
     .modal__header h2 { margin: 0; font-size: 1.1rem; }
-    .modal__close { border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--color-muted, #6b7280); }
+    .modal__close { border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--color-muted); }
     .modal__body { padding: 1.25rem; overflow-y: auto; }
-    .modal__footer { display: flex; justify-content: flex-end; gap: .6rem; padding: .9rem 1.25rem; border-top: 1px solid var(--color-border, #e5e1d8); }
+    .modal__footer { display: flex; justify-content: flex-end; gap: .6rem; padding: .9rem 1.25rem; border-top: 1px solid var(--color-border); }
     @media (max-width: 640px) {
       :host { place-items: end center; padding: 0; }
       .modal__panel { width: 100%; max-height: 92dvh; border-radius: 20px 20px 0 0; animation: sheet-in .2s ease-out; }

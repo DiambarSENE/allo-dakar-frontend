@@ -1,4 +1,4 @@
-import { PaymentMethod, ReportReason, ReportStatus, ReviewStatus, RoleType, VehicleType } from '../../core/models/enums';
+import { DisputeStatus, DisputeType, PaymentMethod, ReportReason, ReportStatus, ReviewStatus, RoleType, VehicleType } from '../../core/models/enums';
 
 /** Libellés français centralisés (évite de dupliquer les enums bruts dans les écrans). */
 export const REPORT_REASONS: readonly ReportReason[] = [
@@ -27,8 +27,8 @@ export const REPORT_STATUS_LABELS: Record<ReportStatus, string> = {
   OPEN: 'Ouvert',
   UNDER_REVIEW: 'En cours d’examen',
   RESOLVED: 'Résolu',
-  REJECTED: 'Rejeté',
-  CLOSED: 'Clos',
+  REJECTED: 'Refusée',
+  CLOSED: 'Clôturé',
 };
 
 export const REVIEW_STATUS_LABELS: Record<ReviewStatus, string> = {
@@ -92,3 +92,31 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   BANK_TRANSFER: 'Virement bancaire',
   OTHER: 'Autre',
 };
+
+export const DISPUTE_TYPES: readonly DisputeType[] = ['BOOKING', 'PAYMENT', 'CANCELLATION', 'TRIP', 'BEHAVIOR'];
+
+export const DISPUTE_TYPE_LABELS: Record<DisputeType, string> = {
+  BOOKING: 'Réservation',
+  PAYMENT: 'Paiement',
+  CANCELLATION: 'Annulation',
+  TRIP: 'Trajet',
+  BEHAVIOR: 'Comportement',
+};
+
+export const DISPUTE_STATUS_LABELS: Record<DisputeStatus, string> = {
+  OPEN: 'Ouvert',
+  UNDER_REVIEW: 'En cours d’examen',
+  RESOLVED: 'Résolu',
+  REJECTED: 'Refusée',
+  CLOSED: 'Clôturé',
+};
+
+export function disputeStatusBadgeClass(status: DisputeStatus): string {
+  switch (status) {
+    case 'RESOLVED': return 'badge--success';
+    case 'OPEN':
+    case 'UNDER_REVIEW': return 'badge--warning';
+    case 'REJECTED': return 'badge--danger';
+    default: return 'badge--muted';
+  }
+}

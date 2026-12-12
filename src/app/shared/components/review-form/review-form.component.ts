@@ -49,13 +49,13 @@ import { ToastService } from '../../../core/services/toast.service';
     `
       .review { display: grid; gap: 1rem; }
       .review__rating { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 1.1rem 1rem; text-align: center;
-        background: linear-gradient(180deg, #fff8ee, #fff); border: 1px solid var(--color-border, #e5e1d8); border-radius: 16px; }
-      .review__verdict { font-size: 0.9rem; font-weight: 600; color: var(--color-muted, #6b7280); }
-      .review__verdict--set { color: #b8501e; }
+        background: linear-gradient(180deg, var(--color-primary-tint), #fff); border: 1px solid var(--color-border); border-radius: 16px; }
+      .review__verdict { font-size: 0.9rem; font-weight: 600; color: var(--color-muted); }
+      .review__verdict--set { color: var(--color-primary-dark); }
       .review__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
-      .review__chip { padding: 0.3rem 0.75rem; border: 1px solid var(--color-border, #e5e1d8); border-radius: 999px; background: #fff;
-        font-size: 0.8rem; font-weight: 600; color: var(--color-text, #1f2a24); cursor: pointer; transition: all 0.12s ease; }
-      .review__chip:hover { border-color: #e2672a; color: #e2672a; background: #fff6ef; }
+      .review__chip { padding: 0.3rem 0.75rem; border: 1px solid var(--color-border); border-radius: 999px; background: #fff;
+        font-size: 0.8rem; font-weight: 600; color: var(--color-text); cursor: pointer; transition: all 0.12s ease; }
+      .review__chip:hover { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-tint); }
       .review__count { align-self: flex-end; }
     `,
   ],

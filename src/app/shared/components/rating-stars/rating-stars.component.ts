@@ -52,7 +52,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
       }
 
       .rating__star {
-        color: var(--color-border, #e5e1d8);
+        color: var(--color-border);
         font-size: 1.1rem;
         line-height: 1;
         transition: color 0.12s ease, transform 0.12s ease;
@@ -87,7 +87,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
       .rating__value {
         margin-left: 0.35rem;
         font-size: 0.85rem;
-        color: var(--color-muted, #6b7280);
+        color: var(--color-muted);
         font-weight: 600;
       }
 

@@ -17,7 +17,7 @@
     gap: t.$space-4;
     padding: t.$space-5 t.$space-4 t.$space-4;
     color: rgba(255, 255, 255, 0.8);
-    background: linear-gradient(180deg, #1f2a24 0%, #141c18 100%);
+    background: linear-gradient(180deg, var(--color-text) 0%, #141c18 100%);
     overflow-y: auto;
   }
 

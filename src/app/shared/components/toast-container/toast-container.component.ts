@@ -52,17 +52,17 @@ import { ToastService } from '../../../core/services/toast.service';
       }
 
       .toast--success {
-        background: var(--color-success, #1a7f4e);
+        background: var(--color-success);
       }
       .toast--error {
-        background: var(--color-danger, #c0392b);
+        background: var(--color-danger);
       }
       .toast--warning {
-        background: var(--color-warning, #b8860b);
+        background: var(--color-warning);
         color: #1a1a1a;
       }
       .toast--info {
-        background: var(--color-info, #2563eb);
+        background: var(--color-info);
       }
 
       .toast__message {

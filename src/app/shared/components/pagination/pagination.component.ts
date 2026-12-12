@@ -50,7 +50,7 @@ import { PaginationMeta } from '../../../core/models/api.model';
 
       .pagination__status {
         font-size: 0.85rem;
-        color: var(--color-muted, #6b7280);
+        color: var(--color-muted);
       }
     `,
   ],

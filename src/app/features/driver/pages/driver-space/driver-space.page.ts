@@ -24,8 +24,8 @@ const VERIFICATION_LABELS: Record<string, string> = {
   PENDING: 'En attente de soumission',
   UNDER_REVIEW: "En cours d'examen",
   VERIFIED: 'Vérifié',
-  REJECTED: 'Rejeté',
-  REQUIRES_MORE_INFORMATION: 'Complément requis',
+  REJECTED: 'Refusée',
+  REQUIRES_MORE_INFORMATION: 'Informations complémentaires requises',
 };
 
 /**

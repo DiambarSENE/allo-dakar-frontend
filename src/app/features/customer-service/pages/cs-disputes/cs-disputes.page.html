@@ -21,27 +21,26 @@
               <th>Statut</th>
               <th>Résolution</th>
               <th>Ouvert le</th>
+              @if (auth.isAdmin()) { <th>Actions</th> }
             </tr>
           </thead>
           <tbody>
             @for (d of disputes(); track d.id) {
               <tr>
-                <td>{{ d.type }}</td>
+                <td>{{ typeLabels[d.type] }}</td>
                 <td>{{ d.raisedByFullName }}</td>
                 <td>{{ d.description || '—' }}</td>
-                <td>
-                  <span
-                    class="badge"
-                    [class.badge--success]="d.status === 'RESOLVED'"
-                    [class.badge--warning]="d.status === 'OPEN' || d.status === 'UNDER_REVIEW'"
-                    [class.badge--danger]="d.status === 'REJECTED'"
-                    [class.badge--muted]="d.status === 'CLOSED'"
-                  >
-                    {{ d.status | statusLabel }}
-                  </span>
-                </td>
+                <td><span [class]="'badge ' + badgeClass(d.status)">{{ statusLabels[d.status] }}</span></td>
                 <td>{{ d.resolution || '—' }}</td>
                 <td>{{ d.createdAt | date: 'medium' }}</td>
+                @if (auth.isAdmin()) {
+                  <td>
+                    @if (isOpen(d)) {
+                      <button type="button" class="btn btn--primary btn--sm" (click)="startDecision(d, 'resolve')">Résoudre</button>
+                      <button type="button" class="btn btn--outline btn--sm" (click)="startDecision(d, 'reject')">Rejeter</button>
+                    }
+                  </td>
+                }
               </tr>
             }
           </tbody>
@@ -50,4 +49,26 @@
       <app-pagination [pagination]="pagination()" (pageChange)="onPageChange($event)" />
     }
   }
+}
+
+@if (deciding(); as d) {
+  <app-modal [title]="d.decision === 'resolve' ? 'Résoudre le litige' : 'Rejeter le litige'" (closed)="cancelDecision()">
+    <p style="margin-top:0">
+      <strong>{{ typeLabels[d.dispute.type] }}</strong> — ouvert par {{ d.dispute.raisedByFullName }}
+    </p>
+    @if (d.dispute.description) { <p class="form-hint">« {{ d.dispute.description }} »</p> }
+    <div class="form-field">
+      <label class="form-label" for="dispute-resolution">
+        {{ d.decision === 'resolve' ? 'Décision / mesures prises (optionnel)' : 'Motif du rejet (optionnel)' }}
+      </label>
+      <textarea id="dispute-resolution" class="form-control" rows="4" maxlength="1000" [value]="resolutionText()" (input)="setResolution($event)"></textarea>
+    </div>
+    <div modal-actions>
+      <button type="button" class="btn btn--outline" (click)="cancelDecision()" [disabled]="!!actingOnId()">Annuler</button>
+      <button type="button" class="btn" [class.btn--primary]="d.decision === 'resolve'" [class.btn--danger]="d.decision === 'reject'"
+              (click)="confirmDecision()" [disabled]="!!actingOnId()">
+        {{ actingOnId() ? 'Enregistrement…' : (d.decision === 'resolve' ? 'Marquer comme résolu' : 'Rejeter') }}
+      </button>
+    </div>
+  </app-modal>
 }

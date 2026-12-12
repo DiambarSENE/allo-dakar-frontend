@@ -18,13 +18,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         justify-content: center;
         gap: 0.75rem;
         padding: 1.5rem;
-        color: var(--color-muted, #6b7280);
+        color: var(--color-muted);
       }
 
       .spinner {
         display: inline-block;
-        border: 3px solid var(--color-border, #e5e1d8);
-        border-top-color: var(--color-primary, #e2672a);
+        border: 3px solid var(--color-border);
+        border-top-color: var(--color-primary);
         border-radius: 50%;
         animation: spin 0.7s linear infinite;
       }

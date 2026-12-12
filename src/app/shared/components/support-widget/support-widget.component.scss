@@ -24,12 +24,12 @@
   border-radius: 50%;
   color: #fff;
   background: linear-gradient(145deg, t.$color-primary, t.$color-primary-dark);
-  box-shadow: 0 10px 26px rgba(226, 103, 42, .45);
+  box-shadow: 0 10px 26px rgba(0,133,63, .45);
   cursor: pointer;
   transition: transform .18s ease, box-shadow .18s ease;
 
   svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  &:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 30px rgba(226, 103, 42, .55); }
+  &:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 30px rgba(0,133,63, .55); }
   &:focus-visible { outline: 3px solid t.$color-secondary; outline-offset: 3px; }
 }
 

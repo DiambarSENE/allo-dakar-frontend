@@ -6,6 +6,12 @@
     </div>
   </div>
 
+  @if (phoneRequired && !me()?.phone) {
+    <div class="alert alert--warning" role="status">
+      Un numéro de téléphone est obligatoire pour continuer. Renseignez-le ci-dessous, puis enregistrez.
+    </div>
+  }
+
   @if (state() === 'loading') {
     <app-spinner label="Chargement de votre profil…" />
   } @else if (state() === 'error') {

@@ -30,13 +30,13 @@ const ROOT_URLS = new Set(['/', '/dashboard', '/passenger', '/driver', '/admin',
     .back-btn {
       display: inline-flex; align-items: center; gap: 8px;
       min-height: 38px; padding: 0 14px 0 10px;
-      border: 1px solid var(--color-border, #e5e1d8); border-radius: 999px;
-      background: var(--color-surface, #fff); color: var(--color-text, #1f2a24);
+      border: 1px solid var(--color-border); border-radius: 999px;
+      background: var(--color-surface); color: var(--color-text);
       font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer;
       transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
     }
-    .back-btn:hover { border-color: var(--color-primary, #e2672a); background: #fff6ef; transform: translateX(-2px); }
-    .back-btn:focus-visible { outline: 3px solid rgba(226, 103, 42, 0.4); outline-offset: 2px; }
+    .back-btn:hover { border-color: var(--color-primary); background: var(--color-primary-tint); transform: translateX(-2px); }
+    .back-btn:focus-visible { outline: 3px solid rgba(0,133,63, 0.4); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { .back-btn { transition: none; } }
   `],
 })
