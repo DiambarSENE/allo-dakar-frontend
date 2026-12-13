@@ -187,6 +187,12 @@ export class BookingDetailPage {
     return Date.now() > departure - this.pricing.cancellationWindowHours() * 3_600_000;
   }
 
+  /** Vrai une fois l'heure de départ passée (trajet en cours ou terminé) : le conducteur peut alors être signalé. */
+  protected tripStarted(booking: BookingResponse): boolean {
+    const departure = new Date(`${booking.trip.departureDate}T${booking.trip.departureTime}`).getTime();
+    return Date.now() >= departure;
+  }
+
   /** Partage du trajet avec un proche (feuille de partage du téléphone, sinon WhatsApp). */
   protected shareTrip(booking: BookingResponse): void {
     const info = this.tripInfo();

@@ -51,7 +51,7 @@
                   <button type="button" class="btn btn--danger btn--sm" [disabled]="actingOnId() === u.id" (click)="suspend(u)">
                     Suspendre
                   </button>
-                } @else if (u.status === 'SUSPENDED') {
+                } @else if (u.status === 'SUSPENDED' || u.status === 'INACTIVE') {
                   <button type="button" class="btn btn--outline btn--sm" [disabled]="actingOnId() === u.id" (click)="activate(u)">
                     Réactiver
                   </button>

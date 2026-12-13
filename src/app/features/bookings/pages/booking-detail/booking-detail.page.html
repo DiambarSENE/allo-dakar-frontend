@@ -78,8 +78,10 @@
           </div>
 
           <div style="display:flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap;">
-            <a class="btn btn--outline" [routerLink]="['/trips', b.trip.id]">Voir le trajet</a>
-            @if (canCancel(b) && !cancellationClosed(b)) {
+            @if (!canPay(b)) {
+              <a class="btn btn--outline" [routerLink]="['/trips', b.trip.id]">Voir le trajet</a>
+            }
+            @if (canCancel(b) && !canPay(b) && !cancellationClosed(b)) {
               <button type="button" class="btn btn--danger" [disabled]="cancelling()" (click)="cancel()">
                 {{ cancelling() ? 'Annulation…' : 'Annuler la réservation' }}
               </button>
@@ -165,14 +167,19 @@
             </div>
           }
 
-          <div class="booking-detail__report">
-            <span>Besoin d'aide avec cette réservation ?</span>
-            <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id }">Signaler un problème lié à la réservation</a>
-            <a [routerLink]="['/disputes']" [queryParams]="{ bookingId: b.id }">Ouvrir un litige (paiement, annulation…)</a>
-            @if ((b.status === 'CONFIRMED' || b.status === 'COMPLETED') && driverUserId()) {
-              <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id, reportedUserId: driverUserId(), reason: 'NO_SHOW' }">Le conducteur ne s'est pas présenté</a>
-            }
-          </div>
+          @if (!canPay(b)) {
+            <div class="booking-detail__report">
+              <span>Besoin d'aide avec cette réservation ?</span>
+              @if ((b.status === 'CONFIRMED' || b.status === 'COMPLETED') && driverUserId() && tripStarted(b)) {
+                <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id, reportedUserId: driverUserId() }">Signaler le conducteur</a>
+              }
+              <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id }">Signaler un problème lié à la réservation</a>
+              <a [routerLink]="['/disputes']" [queryParams]="{ bookingId: b.id }">Ouvrir un litige (paiement, annulation…)</a>
+              @if ((b.status === 'CONFIRMED' || b.status === 'COMPLETED') && driverUserId()) {
+                <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id, reportedUserId: driverUserId(), reason: 'NO_SHOW' }">Le conducteur ne s'est pas présenté</a>
+              }
+            </div>
+          }
 
           @if (b.status === 'COMPLETED' && driverUserId() && !reviewSubmitted()) {
             <div class="panel" style="margin-top: 2rem;">

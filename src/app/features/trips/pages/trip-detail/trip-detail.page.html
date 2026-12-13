@@ -176,11 +176,6 @@
               </button>
             </form>
           }
-          <div class="trip-detail__report">
-            <span>Un problème ou une information préoccupante ?</span>
-            <a [routerLink]="['/reports/new']" [queryParams]="{ tripId: t.id }">Signaler ce trajet</a>
-            <a [routerLink]="['/reports/new']" [queryParams]="{ reportedUserId: t.driverId, tripId: t.id }">Signaler le conducteur</a>
-          </div>
         </aside>
       </section>
     }
