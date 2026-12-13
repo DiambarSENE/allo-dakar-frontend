@@ -42,6 +42,14 @@
     </div>
     <div class="trip-search__head-actions">
       @if (state() === 'success') { <span class="trip-search__count">{{ pagination().totalElements }} résultat(s)</span> }
+      <label class="trip-search__sort">
+        <span>Trier par</span>
+        <select (change)="onSortChange($event)" [value]="currentCriteria().sort ?? ''">
+          @for (o of sorts; track o.value) {
+            <option [value]="o.value" [selected]="(currentCriteria().sort ?? '') === o.value">{{ o.label }}</option>
+          }
+        </select>
+      </label>
       <a routerLink="/driver/trips/new" class="btn btn--outline btn--sm"><app-icon name="plus" /> Annoncer un départ</a>
     </div>
   </div>

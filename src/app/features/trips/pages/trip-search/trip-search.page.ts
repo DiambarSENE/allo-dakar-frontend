@@ -73,6 +73,7 @@ export class TripSearchPage {
         minPrice: toNumber(params.get('minPrice')),
         maxPrice: toNumber(params.get('maxPrice')),
         minAvailableSeats: toNumber(params.get('minAvailableSeats')),
+        sort: SORTS.some((o) => o.value === params.get('sort')) ? (params.get('sort') as string) : undefined,
         page: toNumber(params.get('page')) ?? 0,
       };
       this.currentCriteria.set(criteria);
@@ -80,10 +81,22 @@ export class TripSearchPage {
     });
   }
 
+  /** Tris proposés (champs triés par le serveur, ordre croissant). */
+  protected readonly sorts = SORTS;
+
   protected onSearch(criteria: TripSearchRequest): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { ...criteria, page: 0 },
+      // Le formulaire ne connaît pas le tri : on le conserve d'une recherche à l'autre.
+      queryParams: { sort: this.currentCriteria().sort, ...criteria, page: 0 },
+    });
+  }
+
+  protected onSortChange(event: Event): void {
+    const sort = (event.target as HTMLSelectElement).value || undefined;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { ...this.currentCriteria(), sort, page: 0 },
     });
   }
 
@@ -124,6 +137,12 @@ export class TripSearchPage {
     });
   }
 }
+
+const SORTS = [
+  { value: '', label: 'Pertinence' },
+  { value: 'departureDate', label: 'Date de départ' },
+  { value: 'pricePerSeat', label: 'Prix croissant' },
+] as const;
 
 function toNumber(value: string | null): number | undefined {
   if (value === null || value === '') return undefined;
