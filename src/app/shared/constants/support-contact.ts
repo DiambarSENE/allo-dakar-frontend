@@ -1,5 +1,5 @@
 /**
- * Coordonnées du service client Allo Dakar, affichées partout où l'application renvoie vers
+ * Coordonnées du service client AndeTukki, affichées partout où l'application renvoie vers
  * l'équipe (annulation à moins de 24 h du départ, page Contact, bas de page…).
  * À modifier ici uniquement : un seul endroit pour toute l'interface.
  */

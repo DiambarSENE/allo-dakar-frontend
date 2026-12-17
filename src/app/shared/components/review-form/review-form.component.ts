@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ReviewService } from '../../../features/reviews/services/review.service';
 import { RatingStarsComponent } from '../rating-stars/rating-stars.component';
 import { ToastService } from '../../../core/services/toast.service';
+import { CurrentUserService } from '../../../core/services/current-user.service';
 
 /**
  * §40 : formulaire de création d'avis, réutilisable partout où un avis est autorisé (le backend
@@ -16,6 +17,9 @@ import { ToastService } from '../../../core/services/toast.service';
   imports: [ReactiveFormsModule, RatingStarsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (isSelf()) {
+      <p class="form-hint">Vous ne pouvez pas laisser un avis sur vous-même.</p>
+    } @else {
     <form class="review" [formGroup]="form" (ngSubmit)="submit()">
       <div class="review__rating">
         <span class="form-label" id="rating-label">Votre note</span>
@@ -44,6 +48,7 @@ import { ToastService } from '../../../core/services/toast.service';
         {{ submitting() ? 'Envoi…' : "Publier l'avis" }}
       </button>
     </form>
+    }
   `,
   styles: [
     `
@@ -63,6 +68,7 @@ import { ToastService } from '../../../core/services/toast.service';
 export class ReviewFormComponent {
   private readonly reviewService = inject(ReviewService);
   private readonly toast = inject(ToastService);
+  private readonly currentUser = inject(CurrentUserService);
   private readonly fb = new FormBuilder();
 
   readonly tripId = input.required<string>();
@@ -80,6 +86,11 @@ export class ReviewFormComponent {
   );
 
   protected readonly submitting = signal(false);
+  /** Vrai si la personne évaluée est l'utilisateur connecté : on ne peut jamais s'évaluer soi-même (le backend refuse aussi). */
+  protected readonly isSelf = computed(() => {
+    const me = this.currentUser.user();
+    return !!me && me.id === this.targetUserId();
+  });
 
   protected readonly form = this.fb.nonNullable.group({
     rating: [0, [Validators.required, Validators.min(1), Validators.max(5)]],
@@ -103,6 +114,7 @@ export class ReviewFormComponent {
   }
 
   protected submit(): void {
+    if (this.isSelf()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

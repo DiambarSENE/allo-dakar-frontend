@@ -7,7 +7,7 @@ import { environment } from '../../../environments/environment';
  * Réexport direct de l'intercepteur fonctionnel de keycloak-angular — voir authTokenInterceptorConfigProvider
  * ci-dessous pour la condition d'URL. On utilise includeBearerTokenInterceptor (liste blanche
  * explicite par urlPattern) plutôt que customBearerTokenInterceptor : le token Keycloak ne doit
- * JAMAIS être envoyé à un domaine tiers par erreur (§17, §66) — seule l'API Allo Dakar y a droit.
+ * JAMAIS être envoyé à un domaine tiers par erreur (§17, §66) — seule l'API AndeTukki y a droit.
  */
 export const authInterceptor: HttpInterceptorFn = includeBearerTokenInterceptor;
 

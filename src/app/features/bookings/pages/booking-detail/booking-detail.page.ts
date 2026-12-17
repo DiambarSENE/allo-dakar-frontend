@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { SUPPORT_CONTACT, SUPPORT_MAIL_LINK, SUPPORT_TEL_LINK, SUPPORT_WHATSAPP_LINK } from '../../../../shared/constants/support-contact';
 import { PricingService } from '../../../../core/services/pricing.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -6,7 +6,7 @@ import { switchMap, take, takeWhile, timer } from 'rxjs';
 import { PAYMENT_METHOD_LABELS } from '../../../../shared/constants/labels';
 import { StatusLabelPipe } from '../../../../shared/pipes/status.pipe';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { BookingService } from '../../services/booking.service';
@@ -18,6 +18,7 @@ import { SpinnerComponent } from '../../../../shared/components/spinner/spinner.
 import { ErrorStateComponent } from '../../../../shared/components/error-state/error-state.component';
 import { ReviewFormComponent } from '../../../../shared/components/review-form/review-form.component';
 import { ToastService } from '../../../../core/services/toast.service';
+import { CurrentUserService } from '../../../../core/services/current-user.service';
 
 type LoadState = 'loading' | 'success' | 'error';
 
@@ -25,7 +26,7 @@ const CANCELLABLE_STATUSES = new Set(['PENDING', 'CONFIRMED']);
 /** Moyens de paiement proposés : Wave, Orange Money et carte bancaire (la liste réelle vient de /payments/methods, selon la configuration du backend). */
 const DEFAULT_PAYMENT_METHODS: PaymentMethod[] = ['WAVE', 'ORANGE_MONEY', 'CARD'];
 const PROVIDER_METHODS = new Set<PaymentMethod>(['WAVE', 'ORANGE_MONEY']);
-const METHOD_ORDER: PaymentMethod[] = ['WAVE', 'ORANGE_MONEY', 'CARD'];
+const METHOD_ORDER: PaymentMethod[] = ['CASH', 'WAVE', 'ORANGE_MONEY', 'CARD'];
 
 /** Sécurité : on ne redirige le passager que vers une URL HTTPS (jamais javascript:, data: ni http:). */
 function isSafeCheckoutUrl(url: string): boolean {
@@ -55,12 +56,24 @@ export class BookingDetailPage {
   private readonly tripService = inject(TripService);
   private readonly paymentService = inject(PaymentService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly currentUser = inject(CurrentUserService);
   private readonly toast = inject(ToastService);
   private readonly fb = new FormBuilder();
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly booking = signal<BookingResponse | null>(null);
+  /**
+   * Vrai seulement si la personne connectée est le passager de cette réservation. Le conducteur (et le
+   * personnel) voit la même page mais sans paiement, avis, signalements ni litige : ces actions ne
+   * concernent que le passager.
+   */
+  protected readonly isPassenger = computed(() => {
+    const booking = this.booking();
+    const me = this.currentUser.user();
+    return !!booking && !!me && booking.passengerId === me.id;
+  });
   protected readonly cancelling = signal(false);
   protected readonly paying = signal(false);
   protected readonly driverUserId = signal<string | null>(null);
@@ -81,7 +94,7 @@ export class BookingDetailPage {
 
   constructor() {
     this.load();
-    this.paymentService.methods().subscribe({
+    this.paymentService.methods(this.id).subscribe({
       next: (methods) => {
         const sorted = methods
           .filter((m) => METHOD_ORDER.includes(m))
@@ -143,7 +156,7 @@ export class BookingDetailPage {
   }
 
   protected canPay(booking: BookingResponse): boolean {
-    return booking.status === 'PENDING' && booking.paymentStatus !== 'SUCCESS';
+    return this.isPassenger() && booking.status === 'PENDING' && booking.paymentStatus !== 'SUCCESS';
   }
 
   protected pay(): void {
@@ -163,7 +176,10 @@ export class BookingDetailPage {
             window.location.assign(payment.checkoutUrl);
             return;
           }
-          if (payment.status === 'SUCCESS') {
+          if (payment.paymentMethod === 'CASH') {
+            // Espèces : réservation confirmée tout de suite, le passager règle le conducteur en main propre.
+            this.toast.success('Réservation confirmée — vous réglerez le conducteur en espèces.');
+          } else if (payment.status === 'SUCCESS') {
             this.toast.success('Paiement effectué — réservation confirmée.');
           } else {
             this.toast.error(payment.failureReason ?? 'Le paiement a échoué, veuillez réessayer.');
@@ -193,15 +209,40 @@ export class BookingDetailPage {
     return Date.now() >= departure;
   }
 
+  /** Le conducteur ne peut être signalé qu'une fois le départ passé, sur une réservation confirmée ou terminée. */
+  protected canReportDriver(booking: BookingResponse): boolean {
+    return (booking.status === 'CONFIRMED' || booking.status === 'COMPLETED') && !!this.driverUserId() && this.tripStarted(booking);
+  }
+
+  protected canReportNoShow(booking: BookingResponse): boolean {
+    return (booking.status === 'CONFIRMED' || booking.status === 'COMPLETED') && !!this.driverUserId();
+  }
+
+  protected reportDriver(booking: BookingResponse): void {
+    void this.router.navigate(['/reports/new'], { queryParams: { bookingId: booking.id, reportedUserId: this.driverUserId() } });
+  }
+
+  protected reportBooking(booking: BookingResponse): void {
+    void this.router.navigate(['/reports/new'], { queryParams: { bookingId: booking.id } });
+  }
+
+  protected reportNoShow(booking: BookingResponse): void {
+    void this.router.navigate(['/reports/new'], { queryParams: { bookingId: booking.id, reportedUserId: this.driverUserId(), reason: 'NO_SHOW' } });
+  }
+
+  protected openDispute(booking: BookingResponse): void {
+    void this.router.navigate(['/disputes'], { queryParams: { bookingId: booking.id } });
+  }
+
   /** Partage du trajet avec un proche (feuille de partage du téléphone, sinon WhatsApp). */
   protected shareTrip(booking: BookingResponse): void {
     const info = this.tripInfo();
-    const text = `Je voyage avec Allo Dakar : ${booking.trip.departureCity} → ${booking.trip.destinationCity}, `
+    const text = `Je voyage avec AndeTukki : ${booking.trip.departureCity} → ${booking.trip.destinationCity}, `
       + `le ${booking.trip.departureDate} à ${booking.trip.departureTime.slice(0, 5)}`
       + (info ? `. Conducteur : ${info.driverName}, véhicule : ${info.vehicle}.` : '.')
       + ` Détails : ${window.location.origin}/trips/${booking.trip.id}`;
     if (navigator.share) {
-      void navigator.share({ title: 'Mon trajet Allo Dakar', text }).catch(() => undefined);
+      void navigator.share({ title: 'Mon trajet AndeTukki', text }).catch(() => undefined);
     } else {
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     }

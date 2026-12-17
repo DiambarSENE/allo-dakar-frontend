@@ -30,7 +30,7 @@ const REVIEWS_PAGE_SIZE = 50;
         <app-avatar [userId]="driverId" [name]="displayName()" [size]="64" />
         <div>
           <h1 style="margin:0">{{ displayName() }}</h1>
-          <p class="form-hint" style="margin:.15rem 0 0">Conducteur Allo Dakar</p>
+          <p class="form-hint" style="margin:.15rem 0 0">Conducteur AndeTukki</p>
         </div>
       </header>
 

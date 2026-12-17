@@ -35,6 +35,15 @@ export class UserService {
       .pipe(map((res) => res.data));
   }
 
+  /**
+   * « Supprimer mon compte » : le backend ne supprime rien, il désactive le compte (statut INACTIVE +
+   * connexion bloquée dans Keycloak) ; le service client peut le réactiver. Refusé tant que des
+   * réservations ou des trajets sont en cours.
+   */
+  deactivateMe(): Observable<void> {
+    return this.http.post<ApiResponse<void>>(`${this.baseUrl}/me/deactivate`, {}).pipe(map(() => undefined));
+  }
+
   updateMe(request: UpdateUserRequest): Observable<UserResponse> {
     return this.http
       .put<ApiResponse<UserResponse>>(`${this.baseUrl}/me`, request)

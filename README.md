@@ -1,6 +1,6 @@
-# Allo Dakar — Frontend
+# AndeTukki — Frontend
 
-Frontend web (Angular 21) de la plateforme de covoiturage Allo Dakar, consommant l'API REST
+Frontend web (Angular 21) de la plateforme de covoiturage AndeTukki, consommant l'API REST
 [`allo-dakar-backend`](../allo-dakar-backend) et déléguant l'authentification à Keycloak 26.
 
 ## 1. Architecture

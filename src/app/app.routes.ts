@@ -21,61 +21,61 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () => import('./features/home/pages/home/home.page').then((m) => m.HomePage),
-        title: 'Allo Dakar — Covoiturage au Sénégal',
+        title: 'AndeTukki — Covoiturage au Sénégal',
       },
       {
         path: 'trips',
         loadComponent: () =>
           import('./features/trips/pages/trip-search/trip-search.page').then((m) => m.TripSearchPage),
-        title: 'Rechercher un trajet — Allo Dakar',
+        title: 'Rechercher un trajet — AndeTukki',
       },
       {
         path: 'devenir-conducteur',
         loadComponent: () =>
           import('./features/info/pages/info-page/info.page').then((m) => m.InfoPage),
         data: { pageKey: 'driver' },
-        title: 'Devenir conducteur — Allo Dakar',
+        title: 'Devenir conducteur — AndeTukki',
       },
       {
         path: 'devenir-passager',
         loadComponent: () =>
           import('./features/info/pages/info-page/info.page').then((m) => m.InfoPage),
         data: { pageKey: 'passenger' },
-        title: 'Devenir passager — Allo Dakar',
+        title: 'Devenir passager — AndeTukki',
       },
       {
         path: 'faq',
         loadComponent: () =>
           import('./features/info/pages/info-page/info.page').then((m) => m.InfoPage),
         data: { pageKey: 'faq' },
-        title: 'Questions fréquentes — Allo Dakar',
+        title: 'Questions fréquentes — AndeTukki',
       },
       {
         path: 'contact',
         loadComponent: () =>
           import('./features/info/pages/info-page/info.page').then((m) => m.InfoPage),
         data: { pageKey: 'contact' },
-        title: 'Contact — Allo Dakar',
+        title: 'Contact — AndeTukki',
       },
       {
         path: 'conditions-utilisation',
         loadComponent: () =>
           import('./features/info/pages/info-page/info.page').then((m) => m.InfoPage),
         data: { pageKey: 'terms' },
-        title: 'Conditions d’utilisation — Allo Dakar',
+        title: 'Conditions d’utilisation — AndeTukki',
       },
       {
         path: 'application-mobile',
         loadComponent: () =>
           import('./features/info/pages/info-page/info.page').then((m) => m.InfoPage),
         data: { pageKey: 'mobile' },
-        title: 'Application mobile — Allo Dakar',
+        title: 'Application mobile — AndeTukki',
       },
       {
         path: 'trips/:id',
         loadComponent: () =>
           import('./features/trips/pages/trip-detail/trip-detail.page').then((m) => m.TripDetailPage),
-        title: 'Détail du trajet — Allo Dakar',
+        title: 'Détail du trajet — AndeTukki',
       },
       {
         path: 'booking-confirmation/:id',
@@ -84,7 +84,7 @@ export const routes: Routes = [
           import('./features/bookings/pages/booking-confirmation/booking-confirmation.page').then(
             (m) => m.BookingConfirmationPage,
           ),
-        title: 'Réservation confirmée — Allo Dakar',
+        title: 'Réservation confirmée — AndeTukki',
       },
       {
         path: 'bookings/:id',
@@ -93,13 +93,13 @@ export const routes: Routes = [
           import('./features/bookings/pages/booking-detail/booking-detail.page').then(
             (m) => m.BookingDetailPage,
           ),
-        title: 'Ma réservation — Allo Dakar',
+        title: 'Ma réservation — AndeTukki',
       },
       {
         path: 'access-denied',
         loadComponent: () =>
           import('./features/auth/pages/access-denied/access-denied.page').then((m) => m.AccessDeniedPage),
-        title: 'Accès refusé — Allo Dakar',
+        title: 'Accès refusé — AndeTukki',
       },
     ],
   },
@@ -115,18 +115,18 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () =>
           import('./features/dashboard/pages/dashboard/dashboard.page').then((m) => m.DashboardPage),
-        title: 'Tableau de bord — Allo Dakar',
+        title: 'Tableau de bord — AndeTukki',
       },
       {
         path: 'profile',
         loadComponent: () => import('./features/profile/pages/profile/profile.page').then((m) => m.ProfilePage),
-        title: 'Mon profil — Allo Dakar',
+        title: 'Mon profil — AndeTukki',
       },
       {
         path: 'payments',
         loadComponent: () =>
           import('./features/payments/pages/payments-list/payments-list.page').then((m) => m.PaymentsListPage),
-        title: 'Mes paiements — Allo Dakar',
+        title: 'Mes paiements — AndeTukki',
       },
       {
         path: 'passenger',
@@ -135,7 +135,7 @@ export const routes: Routes = [
           import('./features/passenger/pages/passenger-space/passenger-space.page').then(
             (m) => m.PassengerSpacePage,
           ),
-        title: 'Mon espace passager — Allo Dakar',
+        title: 'Mon espace passager — AndeTukki',
       },
       {
         path: 'passenger/bookings',
@@ -144,21 +144,21 @@ export const routes: Routes = [
           import('./features/passenger/pages/bookings-list/bookings-list.page').then(
             (m) => m.PassengerBookingsListPage,
           ),
-        title: 'Mes réservations — Allo Dakar',
+        title: 'Mes réservations — AndeTukki',
       },
       {
         path: 'driver',
         canActivate: [driverGuard],
         loadComponent: () =>
           import('./features/driver/pages/driver-space/driver-space.page').then((m) => m.DriverSpacePage),
-        title: 'Mon espace conducteur — Allo Dakar',
+        title: 'Mon espace conducteur — AndeTukki',
       },
       {
         path: 'driver/trips',
         canActivate: [driverGuard],
         loadComponent: () =>
           import('./features/driver/pages/trips-list/trips-list.page').then((m) => m.DriverTripsListPage),
-        title: 'Mes trajets — Allo Dakar',
+        title: 'Mes trajets — AndeTukki',
       },
       {
         path: 'driver/bookings',
@@ -167,32 +167,32 @@ export const routes: Routes = [
           import('./features/driver/pages/bookings-received/bookings-received.page').then(
             (m) => m.DriverBookingsReceivedPage,
           ),
-        title: 'Réservations reçues — Allo Dakar',
+        title: 'Réservations reçues — AndeTukki',
       },
       {
         path: 'driver/trips/new',
         canActivate: [driverGuard],
         loadComponent: () => import('./features/driver/pages/trip-form/trip-form.page').then((m) => m.TripFormPage),
-        title: 'Publier un trajet — Allo Dakar',
+        title: 'Publier un trajet — AndeTukki',
       },
       {
         path: 'driver/trips/:id/edit',
         canActivate: [driverGuard],
         loadComponent: () => import('./features/driver/pages/trip-form/trip-form.page').then((m) => m.TripFormPage),
-        title: 'Modifier le trajet — Allo Dakar',
+        title: 'Modifier le trajet — AndeTukki',
       },
       {
         path: 'driver/vehicles',
         canActivate: [driverGuard],
         loadComponent: () =>
           import('./features/driver/pages/vehicles/vehicles.page').then((m) => m.DriverVehiclesPage),
-        title: 'Mes véhicules — Allo Dakar',
+        title: 'Mes véhicules — AndeTukki',
       },
       {
         path: 'driver/verification',
         loadComponent: () =>
           import('./features/driver/pages/verification/verification.page').then((m) => m.DriverVerificationPage),
-        title: 'Vérification conducteur — Allo Dakar',
+        title: 'Vérification conducteur — AndeTukki',
       },
       {
         path: 'notifications',
@@ -200,43 +200,43 @@ export const routes: Routes = [
           import('./features/notifications/pages/notification-center/notification-center.page').then(
             (m) => m.NotificationCenterPage,
           ),
-        title: 'Notifications — Allo Dakar',
+        title: 'Notifications — AndeTukki',
       },
       {
         path: 'reviews',
         loadComponent: () =>
           import('./features/reviews/pages/my-reviews/my-reviews.page').then((m) => m.MyReviewsPage),
-        title: 'Mes avis — Allo Dakar',
+        title: 'Mes avis — AndeTukki',
       },
       {
         path: 'drivers/:id',
         loadComponent: () =>
           import('./features/drivers/pages/driver-public/driver-public.page').then((m) => m.DriverPublicPage),
-        title: 'Profil du conducteur — Allo Dakar',
+        title: 'Profil du conducteur — AndeTukki',
       },
       {
         path: 'reports',
         loadComponent: () =>
           import('./features/reports/pages/report-list/report-list.page').then((m) => m.ReportListPage),
-        title: 'Mes signalements — Allo Dakar',
+        title: 'Mes signalements — AndeTukki',
       },
       {
         path: 'reports/new',
         loadComponent: () =>
           import('./features/reports/pages/report-form/report-form.page').then((m) => m.ReportFormPage),
-        title: 'Nouveau signalement — Allo Dakar',
+        title: 'Nouveau signalement — AndeTukki',
       },
       {
         path: 'disputes',
         loadComponent: () =>
           import('./features/disputes/pages/my-disputes/my-disputes.page').then((m) => m.MyDisputesPage),
-        title: 'Mes litiges — Allo Dakar',
+        title: 'Mes litiges — AndeTukki',
       },
       {
         path: 'support',
         loadComponent: () =>
           import('./features/support/pages/support-chat/support-chat.page').then((m) => m.SupportChatPage),
-        title: 'Service client — Allo Dakar',
+        title: 'Service client — AndeTukki',
       },
     ],
   },
@@ -250,7 +250,7 @@ export const routes: Routes = [
         path: '',
         loadComponent: () =>
           import('./features/admin/pages/admin-dashboard/admin-dashboard.page').then((m) => m.AdminDashboardPage),
-        title: 'Administration — Allo Dakar',
+        title: 'Administration — AndeTukki',
       },
       {
         path: 'users',
@@ -322,7 +322,7 @@ export const routes: Routes = [
           import('./features/moderator/pages/moderator-dashboard/moderator-dashboard.page').then(
             (m) => m.ModeratorDashboardPage,
           ),
-        title: 'Modération — Allo Dakar',
+        title: 'Modération — AndeTukki',
       },
       {
         path: 'reports',
@@ -350,7 +350,7 @@ export const routes: Routes = [
         path: '',
         loadComponent: () =>
           import('./features/customer-service/pages/cs-dashboard/cs-dashboard.page').then((m) => m.CsDashboardPage),
-        title: 'Service client — Allo Dakar',
+        title: 'Service client — AndeTukki',
       },
       {
         path: 'users',
@@ -388,6 +388,6 @@ export const routes: Routes = [
   {
     path: '**',
     loadComponent: () => import('./features/auth/pages/not-found/not-found.page').then((m) => m.NotFoundPage),
-    title: 'Page introuvable — Allo Dakar',
+    title: 'Page introuvable — AndeTukki',
   },
 ];

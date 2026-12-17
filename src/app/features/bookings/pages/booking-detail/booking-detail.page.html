@@ -86,7 +86,7 @@
                 {{ cancelling() ? 'Annulation…' : 'Annuler la réservation' }}
               </button>
             }
-            @if (b.status === 'CONFIRMED') {
+            @if (b.status === 'CONFIRMED' && isPassenger()) {
               <button type="button" class="btn btn--outline" (click)="shareTrip(b)">Partager mon trajet</button>
             }
           </div>
@@ -116,15 +116,28 @@
 
           @if (b.status === 'CONFIRMED' || b.status === 'COMPLETED') {
             <div class="contact-card">
-              <div>
-                <strong>Contact du conducteur</strong>
-                <small>Partagé uniquement parce que la réservation est confirmée.</small>
-              </div>
-              @if (b.driverPhone) {
-                <a class="btn btn--outline btn--sm" [href]="'tel:' + b.driverPhone">Appeler {{ b.driverPhone }}</a>
-                <a class="btn btn--outline btn--sm" [href]="whatsappLink(b.driverPhone)" target="_blank" rel="noopener">WhatsApp</a>
+              @if (isPassenger()) {
+                <div>
+                  <strong>Contact du conducteur</strong>
+                  <small>Partagé uniquement parce que la réservation est confirmée.</small>
+                </div>
+                @if (b.driverPhone) {
+                  <a class="btn btn--outline btn--sm" [href]="'tel:' + b.driverPhone">Appeler {{ b.driverPhone }}</a>
+                  <a class="btn btn--outline btn--sm" [href]="whatsappLink(b.driverPhone)" target="_blank" rel="noopener">WhatsApp</a>
+                } @else {
+                  <small>Numéro non renseigné</small>
+                }
               } @else {
-                <small>Numéro non renseigné</small>
+                <div>
+                  <strong>Contact du passager</strong>
+                  <small>Partagé uniquement parce que la réservation est confirmée.</small>
+                </div>
+                @if (b.passengerPhone) {
+                  <a class="btn btn--outline btn--sm" [href]="'tel:' + b.passengerPhone">Appeler {{ b.passengerPhone }}</a>
+                  <a class="btn btn--outline btn--sm" [href]="whatsappLink(b.passengerPhone)" target="_blank" rel="noopener">WhatsApp</a>
+                } @else {
+                  <small>Numéro non renseigné</small>
+                }
               }
             </div>
           }
@@ -147,6 +160,7 @@
                       <span class="pay-method__radio" aria-hidden="true"></span>
                       <span>{{ paymentMethodLabels[method] }}</span>
                       @if (isProviderMethod(method)) { <small>Paiement mobile sécurisé</small> }
+                      @if (method === 'CASH') { <small>Réglé au conducteur</small> }
                     </button>
                   }
                 </div>
@@ -154,34 +168,39 @@
                   <p class="form-error">Aucun moyen de paiement n'est disponible pour le moment. Contactez le service client.</p>
                 }
                 <button type="submit" class="btn btn--primary btn--block" style="margin-top: 1rem;" [disabled]="paying() || paymentMethods().length === 0">
-                  {{ paying() ? 'Traitement…' : 'Payer ' + (b.totalAmount | number: '1.0-0') + ' FCFA' }}
+                  {{ paying() ? 'Traitement…' : selectedMethod() === 'CASH' ? 'Confirmer, je paierai en espèces' : 'Payer ' + (b.totalAmount | number: '1.0-0') + ' FCFA' }}
                 </button>
               </form>
               @if (isProviderMethod(selectedMethod())) {
                 <p class="form-hint" style="margin: 0.75rem 0 0;">
                   Vous serez redirigé vers {{ paymentMethodLabels[selectedMethod()] }} pour valider le paiement, puis ramené ici automatiquement.
                 </p>
+              } @else if (selectedMethod() === 'CASH') {
+                <p class="form-hint" style="margin: 0.75rem 0 0;">Vous réglerez le conducteur en espèces. La réservation est confirmée tout de suite.</p>
               } @else {
                 <p class="form-hint" style="margin: 0.75rem 0 0;">Paiement sécurisé par carte bancaire.</p>
               }
             </div>
           }
 
-          @if (!canPay(b)) {
-            <div class="booking-detail__report">
-              <span>Besoin d'aide avec cette réservation ?</span>
-              @if ((b.status === 'CONFIRMED' || b.status === 'COMPLETED') && driverUserId() && tripStarted(b)) {
-                <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id, reportedUserId: driverUserId() }">Signaler le conducteur</a>
-              }
-              <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id }">Signaler un problème lié à la réservation</a>
-              <a [routerLink]="['/disputes']" [queryParams]="{ bookingId: b.id }">Ouvrir un litige (paiement, annulation…)</a>
-              @if ((b.status === 'CONFIRMED' || b.status === 'COMPLETED') && driverUserId()) {
-                <a [routerLink]="['/reports/new']" [queryParams]="{ bookingId: b.id, reportedUserId: driverUserId(), reason: 'NO_SHOW' }">Le conducteur ne s'est pas présenté</a>
-              }
+          @if (isPassenger() && !canPay(b)) {
+            <div class="booking-detail__help">
+              <h2>Besoin d'aide avec cette réservation ?</h2>
+              <div class="booking-detail__help-actions">
+                @if (canReportDriver(b)) {
+                  <button type="button" class="btn btn--outline btn--sm" (click)="reportDriver(b)">Signaler le conducteur</button>
+                }
+                <button type="button" class="btn btn--outline btn--sm" (click)="reportBooking(b)">Signaler un problème</button>
+                <button type="button" class="btn btn--outline btn--sm" (click)="openDispute(b)">Ouvrir un litige</button>
+                @if (canReportNoShow(b)) {
+                  <button type="button" class="btn btn--danger btn--sm" (click)="reportNoShow(b)">Le conducteur ne s'est pas présenté</button>
+                }
+              </div>
+              <small>Un litige concerne un paiement ou une annulation ; un signalement concerne le comportement du conducteur ou un problème pendant le trajet.</small>
             </div>
           }
 
-          @if (b.status === 'COMPLETED' && driverUserId() && !reviewSubmitted()) {
+          @if (b.status === 'COMPLETED' && isPassenger() && driverUserId() && !reviewSubmitted()) {
             <div class="panel" style="margin-top: 2rem;">
               <h2 style="margin-top: 0;">Comment s'est passé votre trajet ?</h2>
               <p class="form-hint" style="margin-top: 0;">Votre avis sur le conducteur aide les autres passagers à voyager sereinement.</p>
@@ -192,7 +211,7 @@
                 (submitted)="reviewSubmitted.set(true)"
               />
             </div>
-          } @else if (b.status === 'COMPLETED' && reviewSubmitted()) {
+          } @else if (b.status === 'COMPLETED' && isPassenger() && reviewSubmitted()) {
             <p class="alert alert--success" style="margin-top: 1.5rem;">★ Merci pour votre avis, il aide toute la communauté !</p>
           }
         </div>

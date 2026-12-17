@@ -2,7 +2,7 @@
 // UpdateTripRequest.java, TripSearchRequest.java, TripSummaryResponse.java). Ne pas ajouter de
 // champ qui n'existe pas côté backend (ex: pas de lat/lng ni de meetingPoints dans TripResponse).
 
-import { TripStatus } from './enums';
+import { PaymentMethod, TripStatus } from './enums';
 import { VehicleResponse } from './user.model';
 
 export interface TripResponse {
@@ -26,6 +26,8 @@ export interface TripResponse {
   publishedAt: string | null; // Instant ISO
   /** Version de la photo du conducteur (null = pas de photo). */
   driverPhotoVersion: number | null;
+  /** Moyens de paiement acceptés par le conducteur (espèces, Wave, Orange Money). */
+  acceptedPaymentMethods: PaymentMethod[];
 }
 
 /** Version allégée utilisée dans BookingResponse.trip — voir TripSummaryResponse.java. */
@@ -57,6 +59,8 @@ export interface CreateTripRequest {
   totalSeats: number;
   description?: string;
   rules?: string;
+  /** Au moins un : CASH, WAVE ou ORANGE_MONEY. */
+  acceptedPaymentMethods: PaymentMethod[];
 }
 
 /** Modification autorisée uniquement tant que le trajet est DRAFT/PUBLISHED sans réservation confirmée. */
@@ -69,6 +73,7 @@ export interface UpdateTripRequest {
   pricePerSeat?: number;
   description?: string;
   rules?: string;
+  acceptedPaymentMethods?: PaymentMethod[];
 }
 
 export interface TripSearchRequest {

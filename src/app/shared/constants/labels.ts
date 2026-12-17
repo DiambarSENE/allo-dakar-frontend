@@ -93,6 +93,9 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   OTHER: 'Autre',
 };
 
+/** Moyens que le conducteur peut accepter pour un trajet (dans l'ordre d'affichage). */
+export const DRIVER_PAYMENT_METHODS: readonly PaymentMethod[] = ['CASH', 'WAVE', 'ORANGE_MONEY'];
+
 export const DISPUTE_TYPES: readonly DisputeType[] = ['BOOKING', 'PAYMENT', 'CANCELLATION', 'TRIP', 'BEHAVIOR'];
 
 export const DISPUTE_TYPE_LABELS: Record<DisputeType, string> = {

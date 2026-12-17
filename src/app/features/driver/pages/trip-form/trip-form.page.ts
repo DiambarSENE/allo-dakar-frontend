@@ -9,6 +9,8 @@ import { DriverService } from '../../services/driver.service';
 import { VehicleResponse } from '../../../../core/models/user.model';
 import { ToastService } from '../../../../core/services/toast.service';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner.component';
+import { PaymentMethod } from '../../../../core/models/enums';
+import { DRIVER_PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from '../../../../shared/constants/labels';
 
 /** La date de départ doit être aujourd'hui ou dans le futur (§85). */
 function notInPastValidator(control: AbstractControl): ValidationErrors | null {
@@ -38,6 +40,8 @@ export class TripFormPage {
   protected readonly cities = SENEGAL_CITIES;
   protected readonly saving = signal(false);
   protected readonly isEdit = signal(false);
+  protected readonly paymentChoices = DRIVER_PAYMENT_METHODS;
+  protected readonly paymentLabels = PAYMENT_METHOD_LABELS;
   private readonly tripId = this.route.snapshot.paramMap.get('id');
 
   protected readonly form = this.fb.nonNullable.group({
@@ -53,6 +57,7 @@ export class TripFormPage {
     totalSeats: [1, [Validators.required, Validators.min(1)]],
     description: [''],
     rules: [''],
+    acceptedPaymentMethods: [[] as PaymentMethod[], Validators.required],
   });
 
   constructor() {
@@ -83,6 +88,7 @@ export class TripFormPage {
           totalSeats: trip.totalSeats,
           description: trip.description ?? '',
           rules: trip.rules ?? '',
+          acceptedPaymentMethods: trip.acceptedPaymentMethods ?? [],
         });
         // vehicle/ville/dates ne sont pas modifiables après création (UpdateTripRequest ne les
         // accepte pas) — désactivés en édition pour ne jamais envoyer un formulaire invalide (§54).
@@ -92,6 +98,19 @@ export class TripFormPage {
         this.form.controls.totalSeats.disable();
       });
     }
+  }
+
+  protected hasMethod(method: PaymentMethod): boolean {
+    return this.form.controls.acceptedPaymentMethods.value.includes(method);
+  }
+
+  /** Coche ou décoche un moyen de paiement ; au moins un doit rester choisi. */
+  protected toggleMethod(method: PaymentMethod): void {
+    const control = this.form.controls.acceptedPaymentMethods;
+    const current = control.value;
+    control.setValue(current.includes(method) ? current.filter((m) => m !== method) : [...current, method]);
+    control.markAsDirty();
+    control.markAsTouched();
   }
 
   protected submit(): void {
@@ -112,6 +131,7 @@ export class TripFormPage {
           pricePerSeat: value.pricePerSeat,
           description: value.description || undefined,
           rules: value.rules || undefined,
+          acceptedPaymentMethods: value.acceptedPaymentMethods,
         })
       : this.tripService.create({
           vehicleId: value.vehicleId,
@@ -126,6 +146,7 @@ export class TripFormPage {
           totalSeats: value.totalSeats,
           description: value.description || undefined,
           rules: value.rules || undefined,
+          acceptedPaymentMethods: value.acceptedPaymentMethods,
         });
 
     request$.subscribe({

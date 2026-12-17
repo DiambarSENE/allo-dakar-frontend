@@ -18,6 +18,7 @@ import { ErrorStateComponent } from '../../../../shared/components/error-state/e
 import { TripPassengersComponent } from '../../../../shared/components/trip-passengers/trip-passengers.component';
 import { TripResponse } from '../../../../core/models/trip.model';
 import { BookingResponse } from '../../../../core/models/booking.model';
+import { PAYMENT_METHOD_LABELS } from '../../../../shared/constants/labels';
 
 type LoadState = 'loading' | 'success' | 'error';
 
@@ -70,6 +71,11 @@ export class TripDetailPage {
   protected readonly conflictMessage = signal<string | null>(null);
   protected readonly existingBooking = signal<BookingResponse | null>(null);
   protected readonly reservationCheckLoading = signal(false);
+
+  /** « Espèces, Wave » : moyens de paiement que le conducteur accepte pour ce trajet. */
+  protected acceptedMethodsText(trip: TripResponse): string {
+    return (trip.acceptedPaymentMethods ?? []).map((m) => PAYMENT_METHOD_LABELS[m]).join(', ');
+  }
 
   /** Nombre de places saisi dans le formulaire de réservation (0 si invalide). */
   protected seats(): number {

@@ -1,4 +1,6 @@
 import {
+  DRIVER_PAYMENT_METHODS,
+  PAYMENT_METHOD_LABELS,
   DISPUTE_STATUS_LABELS,
   DISPUTE_TYPES,
   DISPUTE_TYPE_LABELS,
@@ -25,5 +27,14 @@ describe('libellés de litiges', () => {
     expect(disputeStatusBadgeClass('UNDER_REVIEW')).toBe('badge--warning');
     expect(disputeStatusBadgeClass('REJECTED')).toBe('badge--danger');
     expect(disputeStatusBadgeClass('CLOSED')).toBe('badge--muted');
+  });
+});
+
+describe('moyens de paiement du conducteur', () => {
+  it('propose espèces, Wave et Orange Money, avec un libellé chacun', () => {
+    expect([...DRIVER_PAYMENT_METHODS]).toEqual(['CASH', 'WAVE', 'ORANGE_MONEY']);
+    for (const method of DRIVER_PAYMENT_METHODS) {
+      expect(PAYMENT_METHOD_LABELS[method]).toBeTruthy();
+    }
   });
 });

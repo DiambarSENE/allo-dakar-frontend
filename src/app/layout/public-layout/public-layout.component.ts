@@ -5,6 +5,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthorizationService } from '../../core/auth/authorization.service';
+import { CurrentUserService } from '../../core/services/current-user.service';
 import { SupportWidgetComponent } from '../../shared/components/support-widget/support-widget.component';
 
 /**
@@ -22,6 +23,8 @@ import { SupportWidgetComponent } from '../../shared/components/support-widget/s
 export class PublicLayoutComponent {
   protected readonly support = { contact: SUPPORT_CONTACT, tel: SUPPORT_TEL_LINK, mail: SUPPORT_MAIL_LINK };
   protected readonly auth = inject(AuthorizationService);
+  /** Charge le profil des visiteurs connectés ; c'est ce chargement qui déclare l'appareil au backend (voir DeviceService). */
+  protected readonly me = inject(CurrentUserService).user;
   protected readonly menuOpen = signal(false);
   protected readonly currentYear = new Date().getFullYear();
 

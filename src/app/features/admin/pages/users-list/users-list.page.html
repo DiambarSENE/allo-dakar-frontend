@@ -47,6 +47,7 @@
               <td>{{ u.emailVerified ? 'Oui' : 'Non' }}</td>
               <td style="display:flex; gap:.4rem; flex-wrap:wrap;">
                 <button type="button" class="btn btn--outline btn--sm" (click)="openRoles(u)">Rôles</button>
+                <button type="button" class="btn btn--outline btn--sm" (click)="openDevices(u)">Appareils</button>
                 @if (u.status === 'ACTIVE') {
                   <button type="button" class="btn btn--danger btn--sm" [disabled]="actingOnId() === u.id" (click)="suspend(u)">
                     Suspendre
@@ -102,6 +103,37 @@
       <button type="button" class="btn btn--primary" (click)="saveRoles()" [disabled]="!canSaveRoles()">
         {{ savingRoles() ? 'Enregistrement…' : 'Enregistrer' }}
       </button>
+    </div>
+  </app-modal>
+}
+
+@if (devicesUser(); as du) {
+  <app-modal [title]="'Appareils de ' + du.firstName + ' ' + du.lastName" (closed)="closeDevices()">
+    <p class="form-hint" style="margin-top:0">{{ du.email }}</p>
+    @if (devicesLoading()) {
+      <app-spinner label="Chargement des appareils…" />
+    } @else if (devicesError()) {
+      <p class="form-error">Impossible de charger les appareils de ce compte.</p>
+    } @else if (devices().length === 0) {
+      <p class="form-hint">Aucun appareil enregistré pour ce compte : il apparaît après la première connexion depuis le site ou l'application.</p>
+    } @else {
+      <ul style="list-style:none; padding:0; margin:0; display:grid; gap:.75rem;">
+        @for (d of devices(); track d.id) {
+          <li class="panel" style="margin:0;">
+            <strong>{{ deviceLabel(d) }}</strong>
+            <small style="display:block; color: var(--color-muted)">
+              {{ d.platform }}@if (d.osVersion) { · {{ d.osVersion }} }@if (d.appVersion) { · v{{ d.appVersion }} }@if (d.locale) { · {{ d.locale }} }
+            </small>
+            <small style="display:block">Dernière IP : {{ d.lastIp || '—' }}</small>
+            <small style="display:block">Vu pour la première fois : {{ d.firstSeenAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+            <small style="display:block">Dernière activité : {{ d.lastSeenAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+            <small style="display:block; color: var(--color-muted); word-break: break-all;">Identifiant d'installation : {{ d.installId }}</small>
+          </li>
+        }
+      </ul>
+    }
+    <div modal-actions>
+      <button type="button" class="btn btn--outline" (click)="closeDevices()">Fermer</button>
     </div>
   </app-modal>
 }

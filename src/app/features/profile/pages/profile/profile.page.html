@@ -122,5 +122,19 @@
         </button>
       </div>
     </form>
+
+    <div class="form-card" style="margin-top: 1.5rem;">
+      <div class="form-section">
+        <h2 style="margin-top: 0;">Supprimer mon compte</h2>
+        <p class="form-hint" style="margin-top: 0;">
+          Votre compte sera désactivé : vous serez déconnecté et ne pourrez plus vous connecter. Vos données ne sont pas effacées
+          (historique des trajets et des paiements conservé) mais ne sont plus visibles. Le service client peut réactiver votre compte
+          sur demande. C'est impossible tant que vous avez des réservations ou des trajets en cours.
+        </p>
+        <button type="button" class="btn btn--danger" [disabled]="deactivating()" (click)="deleteAccount()">
+          {{ deactivating() ? 'Désactivation…' : 'Supprimer mon compte' }}
+        </button>
+      </div>
+    </div>
   }
 </section>

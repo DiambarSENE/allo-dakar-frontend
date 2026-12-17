@@ -61,6 +61,12 @@
                 <dt><app-icon name="wallet" /> Prix par place</dt>
                 <dd class="trip-detail__price">{{ t.pricePerSeat | number: '1.0-0' }} FCFA</dd>
               </div>
+              @if (acceptedMethodsText(t)) {
+                <div>
+                  <dt><app-icon name="wallet" /> Paiement accepté</dt>
+                  <dd>{{ acceptedMethodsText(t) }}</dd>
+                </div>
+              }
             </dl>
           </div>
 

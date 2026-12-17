@@ -6,6 +6,7 @@ import { UserService } from '../../services/user.service';
 import { AvatarComponent } from '../../../../shared/components/avatar/avatar.component';
 import { PhotoService } from '../../../../core/services/photo.service';
 import { CurrentUserService } from '../../../../core/services/current-user.service';
+import { AuthorizationService } from '../../../../core/auth/authorization.service';
 import { UserResponse } from '../../../../core/models/user.model';
 import { SENEGAL_REGIONS } from '../../../../shared/constants/regions';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner.component';
@@ -29,6 +30,7 @@ export class ProfilePage {
   protected readonly phoneRequired = inject(ActivatedRoute).snapshot.queryParamMap.get('phone') === 'required';
   private readonly photos = inject(PhotoService);
   private readonly current = inject(CurrentUserService);
+  private readonly auth = inject(AuthorizationService);
 
   protected readonly regions = SENEGAL_REGIONS;
   protected readonly me = signal<UserResponse | null>(null);
@@ -43,6 +45,7 @@ export class ProfilePage {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly saving = signal(false);
+  protected readonly deactivating = signal(false);
 
   protected readonly form = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.maxLength(80)]],
@@ -180,6 +183,27 @@ export class ProfilePage {
     } else {
       send();
     }
+  }
+
+  /**
+   * « Supprimer mon compte » : le compte est seulement désactivé côté serveur (aucune donnée effacée).
+   * Si des réservations ou des trajets sont en cours, le backend refuse et l'erreur s'affiche en message.
+   */
+  protected deleteAccount(): void {
+    if (this.deactivating()) return;
+    const ok = confirm(
+      'Supprimer votre compte ?\n\nVous serez déconnecté et ne pourrez plus vous connecter. '
+      + 'Vos données sont conservées mais ne sont plus visibles ; le service client peut réactiver votre compte sur demande.',
+    );
+    if (!ok) return;
+    this.deactivating.set(true);
+    this.userService.deactivateMe().subscribe({
+      next: () => {
+        this.toast.success('Votre compte a été désactivé.');
+        void this.auth.logout();
+      },
+      error: () => this.deactivating.set(false),
+    });
   }
 
   protected verifyCode(): void {

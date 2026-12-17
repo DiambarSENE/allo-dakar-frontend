@@ -27,9 +27,15 @@ export class PaymentService {
     return this.http.post<ApiResponse<PaymentResponse>>(this.baseUrl, request).pipe(map((res) => res.data));
   }
 
-  /** Moyens de paiement réellement disponibles (Wave / Orange Money seulement s'ils sont configurés). */
-  methods(): Observable<PaymentMethod[]> {
-    return this.http.get<ApiResponse<PaymentMethod[]>>(`${this.baseUrl}/methods`, { context: skipErrorToast() }).pipe(map((res) => res.data));
+  /**
+   * Moyens de paiement réellement disponibles (Wave / Orange Money seulement s'ils sont configurés).
+   * Avec `bookingId` : ceux que le conducteur accepte pour le trajet réservé (espèces comprises).
+   */
+  methods(bookingId?: string): Observable<PaymentMethod[]> {
+    const params = bookingId ? new HttpParams().set('bookingId', bookingId) : undefined;
+    return this.http
+      .get<ApiResponse<PaymentMethod[]>>(`${this.baseUrl}/methods`, { params, context: skipErrorToast() })
+      .pipe(map((res) => res.data));
   }
 
   getById(id: string): Observable<PaymentResponse> {

@@ -106,3 +106,19 @@ export interface UpdateVehicleRequest {
   vehicleType?: VehicleType;
   status?: VehicleStatus;
 }
+
+/** Appareil (navigateur ou application) vu pour un compte — reflète DeviceResponse côté backend (administration). */
+export interface DeviceResponse {
+  id: string;
+  userId: string;
+  installId: string;
+  platform: 'ANDROID' | 'IOS' | 'WEB' | 'OTHER';
+  brand: string | null;
+  model: string | null;
+  osVersion: string | null;
+  appVersion: string | null;
+  locale: string | null;
+  lastIp: string | null;
+  firstSeenAt: string; // Instant ISO
+  lastSeenAt: string; // Instant ISO
+}

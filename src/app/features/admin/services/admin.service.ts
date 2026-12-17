@@ -7,7 +7,7 @@ import { Observable, map } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { ApiResponse, PagedResponse, PaginationMeta } from '../../../core/models/api.model';
-import { UserResponse } from '../../../core/models/user.model';
+import { DeviceResponse, UserResponse } from '../../../core/models/user.model';
 import { TripResponse } from '../../../core/models/trip.model';
 import { BookingResponse } from '../../../core/models/booking.model';
 import { PaymentResponse } from '../../../core/models/payment.model';
@@ -46,6 +46,13 @@ export class AdminService {
 
   activateUser(id: string): Observable<void> {
     return this.http.post<ApiResponse<void>>(`${this.baseUrl}/users/${id}/activate`, {}).pipe(map(() => undefined));
+  }
+
+  /** Appareils vus pour un compte, le plus récent d'abord (GET /admin/users/{id}/devices). */
+  listUserDevices(userId: string): Observable<DeviceResponse[]> {
+    return this.http
+      .get<ApiResponse<DeviceResponse[]> | DeviceResponse[]>(`${this.baseUrl}/users/${userId}/devices`)
+      .pipe(map((res) => (Array.isArray(res) ? res : (res.data ?? []))));
   }
 
   /** Attribution des rôles : remplace l'ensemble des rôles de l'utilisateur (Keycloak + base). */

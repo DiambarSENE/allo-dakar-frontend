@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AvatarComponent } from '../../../../shared/components/avatar/avatar.component';
 import { StatusLabelPipe } from '../../../../shared/pipes/status.pipe';
@@ -7,7 +8,7 @@ import { ModalComponent } from '../../../../shared/components/modal/modal.compon
 import { ASSIGNABLE_ROLES, ROLE_DESCRIPTIONS, ROLE_LABELS } from '../../../../shared/constants/labels';
 import { RoleType } from '../../../../core/models/enums';
 import { AdminService } from '../../services/admin.service';
-import { UserResponse } from '../../../../core/models/user.model';
+import { DeviceResponse, UserResponse } from '../../../../core/models/user.model';
 import { PaginationMeta } from '../../../../core/models/api.model';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner.component';
 import { ErrorStateComponent } from '../../../../shared/components/error-state/error-state.component';
@@ -20,7 +21,7 @@ type LoadState = 'loading' | 'success' | 'error';
 /** §45 : les actions sensibles (suspendre) demandent un motif + confirmation (§53). */
 @Component({
   selector: 'app-admin-users-list',
-  imports: [AvatarComponent, StatusLabelPipe, DataTableDirective, SpinnerComponent, ErrorStateComponent, PaginationComponent, ModalComponent],
+  imports: [DatePipe, AvatarComponent, StatusLabelPipe, DataTableDirective, SpinnerComponent, ErrorStateComponent, PaginationComponent, ModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './users-list.page.html',
 })
@@ -36,6 +37,11 @@ export class AdminUsersListPage {
   protected readonly editingUser = signal<UserResponse | null>(null);
   protected readonly selectedRoles = signal<Set<string>>(new Set());
   protected readonly savingRoles = signal(false);
+  /** Utilisateur dont on consulte les appareils (null = dialogue fermé). */
+  protected readonly devicesUser = signal<UserResponse | null>(null);
+  protected readonly devices = signal<DeviceResponse[]>([]);
+  protected readonly devicesLoading = signal(false);
+  protected readonly devicesError = signal(false);
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly users = signal<UserResponse[]>([]);
@@ -97,6 +103,33 @@ export class AdminUsersListPage {
       },
       error: () => this.savingRoles.set(false),
     });
+  }
+
+  /** Affiche les appareils (navigateur, système, dernière IP) vus pour ce compte, utiles pour retrouver un utilisateur. */
+  protected openDevices(user: UserResponse): void {
+    this.devicesUser.set(user);
+    this.devices.set([]);
+    this.devicesError.set(false);
+    this.devicesLoading.set(true);
+    this.adminService.listUserDevices(user.id).subscribe({
+      next: (list) => {
+        this.devices.set(list);
+        this.devicesLoading.set(false);
+      },
+      error: () => {
+        this.devicesError.set(true);
+        this.devicesLoading.set(false);
+      },
+    });
+  }
+
+  protected closeDevices(): void {
+    this.devicesUser.set(null);
+  }
+
+  protected deviceLabel(device: DeviceResponse): string {
+    const parts = [device.brand, device.model].filter(Boolean);
+    return parts.length > 0 ? parts.join(' · ') : 'Appareil inconnu';
   }
 
   protected suspend(user: UserResponse): void {
