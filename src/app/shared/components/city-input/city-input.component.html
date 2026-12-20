@@ -1,0 +1,31 @@
+<input
+  [id]="inputId()"
+  class="form-control"
+  type="text"
+  role="combobox"
+  autocomplete="off"
+  aria-autocomplete="list"
+  [attr.aria-expanded]="suggestions().length > 0"
+  [attr.aria-controls]="inputId() + '-list'"
+  [attr.aria-activedescendant]="active() >= 0 ? optionId(active()) : null"
+  [placeholder]="placeholder()"
+  [value]="value()"
+  [disabled]="disabled()"
+  (input)="onInput($any($event.target).value)"
+  (keydown)="onKeydown($event)"
+  (blur)="onBlur()"
+/>
+@if (suggestions().length) {
+  <ul class="city-input__list" role="listbox" [id]="inputId() + '-list'">
+    @for (city of suggestions(); track city; let i = $index) {
+      <li
+        role="option"
+        class="city-input__option"
+        [id]="optionId(i)"
+        [class.city-input__option--active]="i === active()"
+        [attr.aria-selected]="i === active()"
+        (mousedown)="$event.preventDefault(); choose(city)"
+      >{{ city }}</li>
+    }
+  </ul>
+}

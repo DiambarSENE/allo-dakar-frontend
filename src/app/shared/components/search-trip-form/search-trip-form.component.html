@@ -2,28 +2,12 @@
   <div class="search-form__row">
     <div class="form-field">
       <label class="form-label" for="departureCity">Ville de départ</label>
-      <input
-        id="departureCity"
-        class="form-control"
-        type="text"
-        formControlName="departureCity"
-        placeholder="Dakar"
-        autocomplete="off"
-        list="sn-cities"
-      />
+      <app-city-input inputId="departureCity" formControlName="departureCity" placeholder="Dakar" />
     </div>
 
     <div class="form-field">
       <label class="form-label" for="destinationCity">Destination</label>
-      <input
-        id="destinationCity"
-        class="form-control"
-        type="text"
-        formControlName="destinationCity"
-        placeholder="Thiès"
-        autocomplete="off"
-        list="sn-cities"
-      />
+      <app-city-input inputId="destinationCity" formControlName="destinationCity" placeholder="Thiès" />
     </div>
 
     <div class="form-field">
@@ -45,6 +29,3 @@
 
   <button type="submit" class="btn btn--primary search-form__submit"><app-icon name="search" /> Rechercher</button>
 </form>
-<datalist id="sn-cities">
-  @for (city of cities; track city) { <option [value]="city"></option> }
-</datalist>

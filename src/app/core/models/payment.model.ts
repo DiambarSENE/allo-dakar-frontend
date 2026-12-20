@@ -20,5 +20,8 @@ export interface PaymentResponse {
 
 export interface CreatePaymentRequest {
   bookingId: string;
+  /** Façon de régler le trajet : CASH = en main propre au conducteur. */
   paymentMethod: PaymentMethod;
+  /** Avec CASH seulement : moyen en ligne (Wave, Orange Money…) qui paie les frais de réservation. */
+  feePaymentMethod?: PaymentMethod;
 }

@@ -31,9 +31,6 @@
     </div>
 
     <form class="form-card" [formGroup]="form" (ngSubmit)="submit()">
-      <datalist id="sn-cities">
-        @for (city of cities; track city) { <option [value]="city"></option> }
-      </datalist>
       <div class="form-section">
         <h2 class="form-section__title"><span class="form-section__icon"><app-icon name="pin" /></span> Itinéraire</h2>
         <div class="form-grid">
@@ -50,11 +47,11 @@
           </div>
         <div class="form-field">
           <label class="form-label" for="departureCity">Ville de départ</label>
-          <input id="departureCity" class="form-control" type="text" formControlName="departureCity" list="sn-cities" placeholder="Ex. : Dakar" />
+          <app-city-input inputId="departureCity" formControlName="departureCity" placeholder="Ex. : Dakar" />
         </div>
         <div class="form-field">
           <label class="form-label" for="destinationCity">Destination</label>
-          <input id="destinationCity" class="form-control" type="text" formControlName="destinationCity" list="sn-cities" placeholder="Ex. : Saint-Louis" />
+          <app-city-input inputId="destinationCity" formControlName="destinationCity" placeholder="Ex. : Saint-Louis" />
         </div>
         <div class="form-field">
           <label class="form-label" for="departureAddress">Adresse de départ <small class="form-hint">(optionnel)</small></label>
@@ -126,17 +123,17 @@
       </div>
 
       <div class="form-section">
-        <h2 class="form-section__title"><span class="form-section__icon"><app-icon name="wallet" /></span> Moyens de paiement acceptés</h2>
-        <p class="form-hint">Choisissez comment les passagers vous paieront. Ils ne verront que les moyens cochés.</p>
-        <div class="form-field" role="group" aria-label="Moyens de paiement acceptés">
+        <h2 class="form-section__title"><span class="form-section__icon"><app-icon name="wallet" /></span> Moyen de paiement</h2>
+        <p class="form-hint">Espèces : les passagers vous paieront en espèces. Wave ou Orange Money : ils choisiront entre Wave et Orange Money.</p>
+        <div class="form-field" role="radiogroup" aria-label="Moyen de paiement">
           @for (method of paymentChoices; track method) {
             <label class="form-check">
-              <input type="checkbox" [checked]="hasMethod(method)" (change)="toggleMethod(method)" />
+              <input type="radio" formControlName="paymentMethod" [value]="method" />
               <span>{{ paymentLabels[method] }}</span>
             </label>
           }
-          @if (form.controls.acceptedPaymentMethods.invalid && form.controls.acceptedPaymentMethods.touched) {
-            <span class="form-error">Choisissez au moins un moyen de paiement.</span>
+          @if (form.controls.paymentMethod.invalid && form.controls.paymentMethod.touched) {
+            <span class="form-error">Choisissez un moyen de paiement.</span>
           }
         </div>
       </div>

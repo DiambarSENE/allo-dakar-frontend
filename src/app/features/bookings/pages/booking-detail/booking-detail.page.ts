@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap, take, takeWhile, timer } from 'rxjs';
 import { PAYMENT_METHOD_LABELS } from '../../../../shared/constants/labels';
 import { StatusLabelPipe } from '../../../../shared/pipes/status.pipe';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -23,10 +23,18 @@ import { CurrentUserService } from '../../../../core/services/current-user.servi
 type LoadState = 'loading' | 'success' | 'error';
 
 const CANCELLABLE_STATUSES = new Set(['PENDING', 'CONFIRMED']);
-/** Moyens de paiement proposés : Wave, Orange Money et carte bancaire (la liste réelle vient de /payments/methods, selon la configuration du backend). */
-const DEFAULT_PAYMENT_METHODS: PaymentMethod[] = ['WAVE', 'ORANGE_MONEY', 'CARD'];
+/** Moyens de paiement proposés : espèces, Wave et Orange Money (la liste réelle vient de /payments/methods, selon la configuration du backend). */
+const DEFAULT_PAYMENT_METHODS: PaymentMethod[] = ['WAVE', 'ORANGE_MONEY'];
 const PROVIDER_METHODS = new Set<PaymentMethod>(['WAVE', 'ORANGE_MONEY']);
-const METHOD_ORDER: PaymentMethod[] = ['CASH', 'WAVE', 'ORANGE_MONEY', 'CARD'];
+const METHOD_ORDER: PaymentMethod[] = ['CASH', 'WAVE', 'ORANGE_MONEY'];
+type MethodControl = 'paymentMethod' | 'feePaymentMethod';
+
+/** Garde les moyens connus, dans l'ordre d'affichage. */
+function sortMethods(methods: PaymentMethod[]): PaymentMethod[] {
+  return methods
+    .filter((m) => METHOD_ORDER.includes(m))
+    .sort((a, b) => METHOD_ORDER.indexOf(a) - METHOD_ORDER.indexOf(b));
+}
 
 /** Sécurité : on ne redirige le passager que vers une URL HTTPS (jamais javascript:, data: ni http:). */
 function isSafeCheckoutUrl(url: string): boolean {
@@ -46,7 +54,7 @@ function isSafeCheckoutUrl(url: string): boolean {
  */
 @Component({
   selector: 'app-booking-detail',
-  imports: [DecimalPipe, StatusLabelPipe, RouterLink, ReactiveFormsModule, SpinnerComponent, ErrorStateComponent, DatePipe, ReviewFormComponent],
+  imports: [DecimalPipe, NgTemplateOutlet, StatusLabelPipe, RouterLink, ReactiveFormsModule, SpinnerComponent, ErrorStateComponent, DatePipe, ReviewFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './booking-detail.page.html',
   styleUrl: './booking-detail.page.scss',
@@ -82,12 +90,15 @@ export class BookingDetailPage {
   protected readonly support = { contact: SUPPORT_CONTACT, tel: SUPPORT_TEL_LINK, mail: SUPPORT_MAIL_LINK, whatsapp: SUPPORT_WHATSAPP_LINK };
   protected readonly reviewSubmitted = signal(false);
   protected readonly paymentMethods = signal<PaymentMethod[]>(DEFAULT_PAYMENT_METHODS);
+  /** Moyens en ligne pour payer les frais de réservation quand le trajet est réglé en espèces. */
+  protected readonly feeMethods = signal<PaymentMethod[]>([]);
   /** Vrai pendant la vérification du paiement après retour de Wave / Orange Money. */
   protected readonly verifyingPayment = signal(false);
   protected readonly paymentMethodLabels = PAYMENT_METHOD_LABELS;
 
   protected readonly paymentForm = this.fb.nonNullable.group({
     paymentMethod: ['WAVE' as PaymentMethod, Validators.required],
+    feePaymentMethod: ['WAVE' as PaymentMethod],
   });
 
   private readonly id = this.route.snapshot.paramMap.get('id')!;
@@ -96,11 +107,17 @@ export class BookingDetailPage {
     this.load();
     this.paymentService.methods(this.id).subscribe({
       next: (methods) => {
-        const sorted = methods
-          .filter((m) => METHOD_ORDER.includes(m))
-          .sort((a, b) => METHOD_ORDER.indexOf(a) - METHOD_ORDER.indexOf(b));
+        const sorted = sortMethods(methods);
         this.paymentMethods.set(sorted);
         this.paymentForm.controls.paymentMethod.setValue(sorted[0] ?? 'WAVE');
+      },
+    });
+    // Sans bookingId : moyens en ligne de la plateforme (les frais lui reviennent, pas au conducteur).
+    this.paymentService.methods().subscribe({
+      next: (methods) => {
+        const online = sortMethods(methods).filter((m) => m !== 'CASH');
+        this.feeMethods.set(online);
+        this.paymentForm.controls.feePaymentMethod.setValue(online[0] ?? 'WAVE');
       },
     });
 
@@ -117,8 +134,32 @@ export class BookingDetailPage {
     return this.paymentForm.controls.paymentMethod.value;
   }
 
-  protected selectMethod(method: PaymentMethod): void {
-    this.paymentForm.controls.paymentMethod.setValue(method);
+  /** Libellé typé, pour le gabarit de choix (dont le contexte n'est pas typé). */
+  protected methodLabel(method: PaymentMethod): string {
+    return this.paymentMethodLabels[method];
+  }
+
+  protected isSelected(method: PaymentMethod, control: MethodControl): boolean {
+    return this.paymentForm.controls[control].value === method;
+  }
+
+  protected selectMethod(method: PaymentMethod, control: MethodControl): void {
+    this.paymentForm.controls[control].setValue(method);
+  }
+
+  /** Espèces avec frais : seuls les frais sont payés en ligne, le trajet est réglé au conducteur. */
+  protected paysFeeOnly(booking: BookingResponse): boolean {
+    return this.selectedMethod() === 'CASH' && booking.reservationFee > 0;
+  }
+
+  /** Montant payé en ligne maintenant : les frais en espèces, l'intégralité avec Wave / Orange Money. */
+  protected amountDue(booking: BookingResponse): number {
+    return this.selectedMethod() === 'CASH' ? booking.reservationFee : booking.totalAmount;
+  }
+
+  /** Moyen réellement débité en ligne (celui des frais quand le trajet est réglé en espèces). */
+  protected chargedMethod(booking: BookingResponse): PaymentMethod {
+    return this.paysFeeOnly(booking) ? this.paymentForm.controls.feePaymentMethod.value : this.selectedMethod();
   }
 
   protected isProviderMethod(method: PaymentMethod): boolean {
@@ -160,9 +201,10 @@ export class BookingDetailPage {
   }
 
   protected pay(): void {
+    const { paymentMethod, feePaymentMethod } = this.paymentForm.getRawValue();
     this.paying.set(true);
     this.paymentService
-      .initiate({ bookingId: this.id, paymentMethod: this.paymentForm.getRawValue().paymentMethod })
+      .initiate({ bookingId: this.id, paymentMethod, ...(paymentMethod === 'CASH' ? { feePaymentMethod } : {}) })
       .subscribe({
         next: (payment) => {
           this.paying.set(false);
@@ -190,15 +232,19 @@ export class BookingDetailPage {
       });
   }
 
-  /** Remboursement attendu si le passager annule maintenant (50 % du prix du trajet, frais exclus) ; null si rien n'est payé. */
+  /**
+   * Remboursement attendu si le passager annule maintenant (50 % du prix du trajet, frais exclus) ; null si
+   * rien n'est payé. Espèces : 0, seuls les frais (non remboursables) ont été payés en ligne.
+   */
   protected refundPreview(booking: BookingResponse): number | null {
     if (booking.paymentStatus !== 'SUCCESS') return null;
+    if (booking.paymentMethod === 'CASH') return 0;
     return Math.round((booking.numberOfSeats * booking.unitPrice * this.pricing.refundPercent()) / 100);
   }
 
-  /** Vrai si le départ est trop proche pour annuler en ligne (réservation payée uniquement). */
+  /** Vrai si le départ est trop proche pour annuler en ligne (réservation payée en ligne, hors espèces). */
   protected cancellationClosed(booking: BookingResponse): boolean {
-    if (booking.paymentStatus !== 'SUCCESS') return false;
+    if (booking.paymentStatus !== 'SUCCESS' || booking.paymentMethod === 'CASH') return false;
     const departure = new Date(`${booking.trip.departureDate}T${booking.trip.departureTime}`).getTime();
     return Date.now() > departure - this.pricing.cancellationWindowHours() * 3_600_000;
   }
@@ -254,9 +300,11 @@ export class BookingDetailPage {
 
   protected cancel(): void {
     const refund = this.booking() ? this.refundPreview(this.booking()!) : null;
-    const message = refund !== null
+    const message = refund
       ? `Annuler cette réservation ? Vous serez remboursé de ${refund} FCFA (${this.pricing.refundPercent()} % du prix du trajet). Les frais de réservation ne sont pas remboursables.`
-      : 'Êtes-vous sûr de vouloir annuler cette réservation ?';
+      : refund === 0
+        ? 'Annuler cette réservation ? Les frais de réservation payés ne sont pas remboursables.'
+        : 'Êtes-vous sûr de vouloir annuler cette réservation ?';
     if (!confirm(message)) {
       return;
     }

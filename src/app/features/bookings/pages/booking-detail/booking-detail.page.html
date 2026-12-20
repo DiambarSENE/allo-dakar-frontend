@@ -75,6 +75,12 @@
               <span>Total</span>
               <strong>{{ b.totalAmount | number: '1.0-0' }} FCFA</strong>
             </div>
+            @if (b.paymentMethod === 'CASH') {
+              <div class="fees__row">
+                <span>Dont à remettre au conducteur en espèces</span>
+                <span>{{ b.numberOfSeats * b.unitPrice | number: '1.0-0' }} FCFA</span>
+              </div>
+            }
           </div>
 
           <div style="display:flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap;">
@@ -97,6 +103,8 @@
               <a [href]="support.whatsapp" target="_blank" rel="noopener">WhatsApp</a> ·
               <a [href]="support.mail">{{ support.contact.email }}</a>.
             </p>
+          } @else if (canCancel(b) && refundPreview(b) === 0) {
+            <p class="form-hint">Si vous annulez : les frais de réservation payés ne sont pas remboursables.</p>
           } @else if (canCancel(b) && refundPreview(b) !== null) {
             <p class="form-hint">
               Si vous annulez maintenant : remboursement de <strong>{{ refundPreview(b) | number: '1.0-0' }} FCFA</strong>
@@ -151,34 +159,52 @@
           @if (canPay(b)) {
             <div class="panel" style="margin-top: 1.5rem;">
               <h2 style="margin-top: 0;">Payer cette réservation</h2>
+              <ng-template #methodChoice let-method let-control="control">
+                <button type="button" role="radio" class="pay-method" [class.pay-method--active]="isSelected(method, control)"
+                        [class.pay-method--wave]="method === 'WAVE'" [class.pay-method--orange]="method === 'ORANGE_MONEY'"
+                        [attr.aria-checked]="isSelected(method, control)" (click)="selectMethod(method, control)">
+                  <span class="pay-method__radio" aria-hidden="true"></span>
+                  <span>{{ methodLabel(method) }}</span>
+                  @if (isProviderMethod(method)) { <small>Paiement mobile sécurisé</small> }
+                  @if (method === 'CASH') { <small>Trajet réglé au conducteur</small> }
+                </button>
+              </ng-template>
               <form [formGroup]="paymentForm" (ngSubmit)="pay()">
                 <div class="pay-methods" role="radiogroup" aria-label="Moyen de paiement">
                   @for (method of paymentMethods(); track method) {
-                    <button type="button" role="radio" class="pay-method" [class.pay-method--active]="selectedMethod() === method"
-                            [class.pay-method--wave]="method === 'WAVE'" [class.pay-method--orange]="method === 'ORANGE_MONEY'"
-                            [attr.aria-checked]="selectedMethod() === method" (click)="selectMethod(method)">
-                      <span class="pay-method__radio" aria-hidden="true"></span>
-                      <span>{{ paymentMethodLabels[method] }}</span>
-                      @if (isProviderMethod(method)) { <small>Paiement mobile sécurisé</small> }
-                      @if (method === 'CASH') { <small>Réglé au conducteur</small> }
-                    </button>
+                    <ng-container *ngTemplateOutlet="methodChoice; context: { $implicit: method, control: 'paymentMethod' }" />
                   }
                 </div>
                 @if (paymentMethods().length === 0) {
                   <p class="form-error">Aucun moyen de paiement n'est disponible pour le moment. Contactez le service client.</p>
                 }
-                <button type="submit" class="btn btn--primary btn--block" style="margin-top: 1rem;" [disabled]="paying() || paymentMethods().length === 0">
-                  {{ paying() ? 'Traitement…' : selectedMethod() === 'CASH' ? 'Confirmer, je paierai en espèces' : 'Payer ' + (b.totalAmount | number: '1.0-0') + ' FCFA' }}
+                @if (paysFeeOnly(b)) {
+                  <p class="form-hint" style="margin: 1rem 0 0.5rem;">
+                    Payez maintenant les frais de réservation (<strong>{{ b.reservationFee | number: '1.0-0' }} FCFA</strong>) ;
+                    vous remettrez <strong>{{ b.numberOfSeats * b.unitPrice | number: '1.0-0' }} FCFA</strong> au conducteur en espèces.
+                  </p>
+                  <div class="pay-methods" role="radiogroup" aria-label="Moyen de paiement des frais de réservation">
+                    @for (method of feeMethods(); track method) {
+                      <ng-container *ngTemplateOutlet="methodChoice; context: { $implicit: method, control: 'feePaymentMethod' }" />
+                    }
+                  </div>
+                  @if (feeMethods().length === 0) {
+                    <p class="form-error">Le paiement en ligne des frais est indisponible pour le moment. Choisissez un autre moyen ou réessayez plus tard.</p>
+                  }
+                }
+                <button type="submit" class="btn btn--primary btn--block" style="margin-top: 1rem;"
+                        [disabled]="paying() || paymentMethods().length === 0 || (paysFeeOnly(b) && feeMethods().length === 0)">
+                  {{ paying() ? 'Traitement…'
+                    : selectedMethod() === 'CASH' && !paysFeeOnly(b) ? 'Confirmer, je paierai en espèces'
+                    : (paysFeeOnly(b) ? 'Payer les frais ' : 'Payer ') + (amountDue(b) | number: '1.0-0') + ' FCFA' }}
                 </button>
               </form>
-              @if (isProviderMethod(selectedMethod())) {
+              @if (isProviderMethod(chargedMethod(b))) {
                 <p class="form-hint" style="margin: 0.75rem 0 0;">
-                  Vous serez redirigé vers {{ paymentMethodLabels[selectedMethod()] }} pour valider le paiement, puis ramené ici automatiquement.
+                  Vous serez redirigé vers {{ paymentMethodLabels[chargedMethod(b)] }} pour valider le paiement, puis ramené ici automatiquement.
                 </p>
-              } @else if (selectedMethod() === 'CASH') {
+              } @else if (selectedMethod() === 'CASH' && !paysFeeOnly(b)) {
                 <p class="form-hint" style="margin: 0.75rem 0 0;">Vous réglerez le conducteur en espèces. La réservation est confirmée tout de suite.</p>
-              } @else {
-                <p class="form-hint" style="margin: 0.75rem 0 0;">Paiement sécurisé par carte bancaire.</p>
               }
             </div>
           }

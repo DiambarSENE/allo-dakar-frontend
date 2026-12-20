@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { SENEGAL_CITIES } from '../../../../shared/constants/cities';
+import { CityInputComponent } from '../../../../shared/components/city-input/city-input.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
@@ -22,7 +22,7 @@ function notInPastValidator(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-trip-form',
-  imports: [IconComponent, ReactiveFormsModule, SpinnerComponent, RouterLink],
+  imports: [IconComponent, ReactiveFormsModule, SpinnerComponent, RouterLink, CityInputComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trip-form.page.html',
 })
@@ -37,7 +37,6 @@ export class TripFormPage {
   protected readonly vehicles = signal<VehicleResponse[]>([]);
   protected readonly activeVehiclesCount = computed(() => this.vehicles().filter((v) => v.status === 'ACTIVE').length);
   protected readonly loadingVehicles = signal(true);
-  protected readonly cities = SENEGAL_CITIES;
   protected readonly saving = signal(false);
   protected readonly isEdit = signal(false);
   protected readonly paymentChoices = DRIVER_PAYMENT_METHODS;
@@ -57,7 +56,8 @@ export class TripFormPage {
     totalSeats: [1, [Validators.required, Validators.min(1)]],
     description: [''],
     rules: [''],
-    acceptedPaymentMethods: [[] as PaymentMethod[], Validators.required],
+    /** Choix unique : espèces, ou Wave / Orange Money (le passager choisit alors entre les deux). */
+    paymentMethod: ['' as PaymentMethod | '', Validators.required],
   });
 
   constructor() {
@@ -88,7 +88,7 @@ export class TripFormPage {
           totalSeats: trip.totalSeats,
           description: trip.description ?? '',
           rules: trip.rules ?? '',
-          acceptedPaymentMethods: trip.acceptedPaymentMethods ?? [],
+          paymentMethod: this.paymentChoices.find((m) => trip.acceptedPaymentMethods?.includes(m)) ?? '',
         });
         // vehicle/ville/dates ne sont pas modifiables après création (UpdateTripRequest ne les
         // accepte pas) — désactivés en édition pour ne jamais envoyer un formulaire invalide (§54).
@@ -100,19 +100,6 @@ export class TripFormPage {
     }
   }
 
-  protected hasMethod(method: PaymentMethod): boolean {
-    return this.form.controls.acceptedPaymentMethods.value.includes(method);
-  }
-
-  /** Coche ou décoche un moyen de paiement ; au moins un doit rester choisi. */
-  protected toggleMethod(method: PaymentMethod): void {
-    const control = this.form.controls.acceptedPaymentMethods;
-    const current = control.value;
-    control.setValue(current.includes(method) ? current.filter((m) => m !== method) : [...current, method]);
-    control.markAsDirty();
-    control.markAsTouched();
-  }
-
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -120,6 +107,7 @@ export class TripFormPage {
     }
     this.saving.set(true);
     const value = this.form.getRawValue();
+    const acceptedPaymentMethods = [value.paymentMethod as PaymentMethod];
 
     const request$ = this.tripId
       ? this.tripService.update(this.tripId, {
@@ -131,7 +119,7 @@ export class TripFormPage {
           pricePerSeat: value.pricePerSeat,
           description: value.description || undefined,
           rules: value.rules || undefined,
-          acceptedPaymentMethods: value.acceptedPaymentMethods,
+          acceptedPaymentMethods,
         })
       : this.tripService.create({
           vehicleId: value.vehicleId,
@@ -146,7 +134,7 @@ export class TripFormPage {
           totalSeats: value.totalSeats,
           description: value.description || undefined,
           rules: value.rules || undefined,
-          acceptedPaymentMethods: value.acceptedPaymentMethods,
+          acceptedPaymentMethods,
         });
 
     request$.subscribe({

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, OnInit } from '@angular/core';
-import { SENEGAL_CITIES } from '../../constants/cities';
+import { CityInputComponent } from '../city-input/city-input.component';
 import { IconComponent } from '../icon/icon.component';
 import { FormBuilder, ReactiveFormsModule, ValidationErrors, Validators, AbstractControl } from '@angular/forms';
 
@@ -21,7 +21,7 @@ function notInPastValidator(control: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-search-trip-form',
-  imports: [IconComponent, ReactiveFormsModule],
+  imports: [IconComponent, ReactiveFormsModule, CityInputComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search-trip-form.component.html',
   styleUrl: './search-trip-form.component.scss',
@@ -29,7 +29,6 @@ function notInPastValidator(control: AbstractControl): ValidationErrors | null {
 export class SearchTripFormComponent implements OnInit {
   private readonly fb = new FormBuilder();
 
-  protected readonly cities = SENEGAL_CITIES;
   readonly compact = input(false);
   /** Barre horizontale (bannière de la page de recherche) : champs côte à côte, sans cadre par champ. */
   readonly inline = input(false);

@@ -1,6 +1,6 @@
 // Reflète EXACTEMENT web/dtos/booking côté backend.
 
-import { BookingStatus, PaymentStatus } from './enums';
+import { BookingStatus, PaymentMethod, PaymentStatus } from './enums';
 import { TripSummaryResponse } from './trip.model';
 
 /** Nom, téléphone et e-mail d'une partie d'une réservation (vue équipe). */
@@ -28,6 +28,8 @@ export interface BookingResponse {
   totalAmount: number;
   status: BookingStatus;
   paymentStatus: PaymentStatus;
+  /** Façon dont le passager règle le trajet ; CASH = trajet remis au conducteur, seuls les frais payés en ligne. */
+  paymentMethod?: PaymentMethod | null;
   bookedAt: string; // Instant ISO
   confirmedAt: string | null;
   cancelledAt: string | null;

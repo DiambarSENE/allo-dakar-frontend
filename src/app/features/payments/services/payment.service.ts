@@ -16,7 +16,7 @@ export interface PaymentListResult {
 /**
  * Reflète EXACTEMENT PaymentController côté backend. initiate() délègue à un PaymentProvider
  * mock côté backend (§16/§33) — aucun vrai formulaire bancaire n'est collecté ici, seule la
- * méthode (CASH, MOBILE_MONEY, CARD, BANK_TRANSFER, OTHER) est choisie par le passager.
+ * méthode (espèces, Wave ou Orange Money) est choisie par le passager.
  */
 @Injectable({ providedIn: 'root' })
 export class PaymentService {
