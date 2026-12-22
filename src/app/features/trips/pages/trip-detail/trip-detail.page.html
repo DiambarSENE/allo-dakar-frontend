@@ -46,8 +46,8 @@
             <h2 class="trip-detail__h2">Informations pratiques</h2>
             <dl class="trip-detail__facts">
               <div>
-                <dt><app-icon name="pin" /> Point de rencontre</dt>
-                <dd>{{ t.meetingPoint || 'Non précisé' }}</dd>
+                <dt><app-icon name="pin" /> Adresse de départ</dt>
+                <dd>{{ t.departureAddress || t.meetingPoint || 'Non précisée' }}</dd>
               </div>
               <div>
                 <dt><app-icon name="car" /> Véhicule</dt>

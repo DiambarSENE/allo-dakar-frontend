@@ -45,11 +45,11 @@ export interface TripSummaryResponse {
 export interface CreateTripRequest {
   vehicleId: string;
   departureCity: string;
-  departureAddress?: string;
+  departureAddress: string;
   departureLatitude?: number;
   departureLongitude?: number;
   destinationCity: string;
-  destinationAddress?: string;
+  destinationAddress: string;
   destinationLatitude?: number;
   destinationLongitude?: number;
   departureDate: string;

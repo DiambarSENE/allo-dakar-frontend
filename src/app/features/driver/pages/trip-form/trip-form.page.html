@@ -54,16 +54,18 @@
           <app-city-input inputId="destinationCity" formControlName="destinationCity" placeholder="Ex. : Saint-Louis" />
         </div>
         <div class="form-field">
-          <label class="form-label" for="departureAddress">Adresse de départ <small class="form-hint">(optionnel)</small></label>
-          <input id="departureAddress" class="form-control" type="text" formControlName="departureAddress" />
+          <label class="form-label" for="departureAddress">Adresse de départ</label>
+          <input id="departureAddress" class="form-control" type="text" formControlName="departureAddress" placeholder="Rue, quartier ou repère" />
+          @if (form.controls.departureAddress.invalid && form.controls.departureAddress.touched) {
+            <span class="form-error">L'adresse de départ est obligatoire.</span>
+          }
         </div>
         <div class="form-field">
-          <label class="form-label" for="destinationAddress">Adresse de destination <small class="form-hint">(optionnel)</small></label>
-          <input id="destinationAddress" class="form-control" type="text" formControlName="destinationAddress" />
-        </div>
-        <div class="form-field form-field--full">
-          <label class="form-label" for="meetingPoint">Point de rencontre <small class="form-hint">(optionnel)</small></label>
-          <input id="meetingPoint" class="form-control" type="text" formControlName="meetingPoint" />
+          <label class="form-label" for="destinationAddress">Adresse d'arrivée</label>
+          <input id="destinationAddress" class="form-control" type="text" formControlName="destinationAddress" placeholder="Rue, quartier ou repère" />
+          @if (form.controls.destinationAddress.invalid && form.controls.destinationAddress.touched) {
+            <span class="form-error">L'adresse d'arrivée est obligatoire.</span>
+          }
         </div>
         </div>
       </div>
