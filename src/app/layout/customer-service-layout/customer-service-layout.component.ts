@@ -15,6 +15,7 @@ const CS_NAV = [
   { label: 'Réservations', route: '/customer-service/bookings', icon: 'ticket' },
   { label: 'Trajets', route: '/customer-service/trips', icon: 'route' },
   { label: 'Litiges', route: '/customer-service/disputes', icon: 'scale', badge: 'openDisputes' },
+  { label: 'Remboursements', route: '/customer-service/refunds', icon: 'wallet', badge: 'refundsDue' },
   { label: 'Messages utilisateurs', route: '/customer-service/support', icon: 'message', badge: 'supportAwaitingReply' },
 ] as const satisfies readonly { label: string; route: string; icon: IconName; badge?: keyof StaffCounters }[];
 

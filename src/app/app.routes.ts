@@ -377,6 +377,14 @@ export const routes: Routes = [
         title: 'Litiges — Service client',
       },
       {
+        // Même page que l'admin, en lecture seule : le service client consulte, l'admin verse.
+        path: 'refunds',
+        loadComponent: () =>
+          import('./features/admin/pages/refunds-list/refunds-list.page').then((m) => m.AdminRefundsListPage),
+        data: { readOnly: true },
+        title: 'Remboursements — Service client',
+      },
+      {
         path: 'support',
         loadComponent: () =>
           import('./features/support/pages/support-chat/support-chat.page').then((m) => m.SupportChatPage),

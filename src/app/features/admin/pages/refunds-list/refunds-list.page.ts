@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 
 import { AdminService } from '../../services/admin.service';
+import { CustomerServiceService } from '../../../customer-service/services/customer-service.service';
 import { RefundResponse } from '../../../../core/models/refund.model';
 import { PaginationMeta } from '../../../../core/models/api.model';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -18,6 +20,7 @@ type LoadState = 'loading' | 'success' | 'error';
 /**
  * Remboursements en ligne dus aux passagers après annulation d'une réservation payée.
  * L'admin envoie l'argent (Wave / Orange Money, au numéro du passager) puis le marque comme remboursé.
+ * Le service client ouvre la même page en lecture seule (route avec `data.readOnly`).
  */
 @Component({
   selector: 'app-admin-refunds-list',
@@ -27,6 +30,9 @@ type LoadState = 'loading' | 'success' | 'error';
 })
 export class AdminRefundsListPage {
   private readonly adminService = inject(AdminService);
+  private readonly csService = inject(CustomerServiceService);
+  /** Service client : consultation seulement, pas de bouton « Marquer comme remboursé ». */
+  protected readonly readOnly = inject(ActivatedRoute).snapshot.data['readOnly'] === true;
   private readonly toast = inject(ToastService);
 
   protected readonly methodLabels = PAYMENT_METHOD_LABELS;
@@ -95,7 +101,8 @@ export class AdminRefundsListPage {
 
   private load(page: number): void {
     this.state.set('loading');
-    this.adminService.listRefunds(this.showDone(), page, 20).subscribe({
+    const source = this.readOnly ? this.csService : this.adminService;
+    source.listRefunds(this.showDone(), page, 20).subscribe({
       next: ({ refunds, pagination }) => {
         this.refunds.set(refunds);
         this.pagination.set(pagination);

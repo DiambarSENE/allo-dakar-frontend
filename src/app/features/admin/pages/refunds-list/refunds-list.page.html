@@ -16,7 +16,9 @@
     @if (refunds().length === 0) {
       <app-empty-state [title]="showDone() ? 'Aucun remboursement effectué pour le moment' : 'Aucun remboursement à effectuer'" />
     } @else {
-      @if (!showDone()) {
+      @if (!showDone() && readOnly) {
+        <p class="form-hint" style="margin-top:0">Ces remboursements sont envoyés par un administrateur. Vous pouvez renseigner ou rappeler le passager (le numéro se copie ici).</p>
+      } @else if (!showDone()) {
         <p class="form-hint" style="margin-top:0">Envoyez le montant au numéro du passager par Wave ou Orange Money, puis cliquez sur « Marquer comme remboursé ». Les frais de réservation ne sont jamais remboursés (sauf annulation par le conducteur).</p>
       }
       <div class="table-wrapper">
@@ -45,7 +47,7 @@
                 <td>{{ r.cancelledAt | date: 'dd/MM/yyyy HH:mm' }}</td>
                 <td>@if (showDone()) { {{ r.refundedAt | date: 'dd/MM/yyyy' }}@if (r.refundReference) { <small style="display:block">Réf. {{ r.refundReference }}</small> } }</td>
                 <td>
-                  @if (!showDone()) {
+                  @if (!showDone() && !readOnly) {
                     <button type="button" class="btn btn--primary btn--sm" (click)="startConfirm(r)">Marquer comme remboursé</button>
                   }
                 </td>

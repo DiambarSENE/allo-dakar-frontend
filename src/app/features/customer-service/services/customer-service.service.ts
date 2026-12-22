@@ -8,6 +8,7 @@ import { UserResponse } from '../../../core/models/user.model';
 import { BookingResponse } from '../../../core/models/booking.model';
 import { TripResponse } from '../../../core/models/trip.model';
 import { DisputeResponse } from '../../../core/models/dispute.model';
+import { RefundResponse } from '../../../core/models/refund.model';
 
 function paged(page: number, size: number) {
   return new HttpParams().set('page', page).set('size', size);
@@ -52,6 +53,13 @@ export class CustomerServiceService {
     return this.http
       .get<PagedResponse<TripResponse>>(`${this.baseUrl}/trips`, { params: paged(page, size) })
       .pipe(map((res) => ({ trips: res.data, pagination: res.pagination })));
+  }
+
+  /** Consultation seulement : seul un admin marque un remboursement comme effectué. */
+  listRefunds(done: boolean, page = 0, size = 20): Observable<{ refunds: RefundResponse[]; pagination: PaginationMeta }> {
+    return this.http
+      .get<PagedResponse<RefundResponse>>(`${this.baseUrl}/refunds`, { params: paged(page, size).set('done', done) })
+      .pipe(map((res) => ({ refunds: res.data, pagination: res.pagination })));
   }
 
   listDisputes(page = 0, size = 20): Observable<{ disputes: DisputeResponse[]; pagination: PaginationMeta }> {

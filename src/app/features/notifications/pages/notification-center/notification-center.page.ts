@@ -22,6 +22,7 @@ const TYPE_LABELS: Record<string, string> = {
   DRIVER_VERIFICATION_REJECTED: 'Vérification rejetée',
   REVIEW_RECEIVED: 'Nouvel avis',
   REPORT_HANDLED: 'Signalement traité',
+  REFUND_DUE: 'Remboursement à verser',
 };
 
 @Component({

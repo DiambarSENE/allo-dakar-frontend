@@ -72,6 +72,7 @@ export type NotificationType =
   | 'DRIVER_VERIFIED'
   | 'DRIVER_VERIFICATION_REJECTED'
   | 'REVIEW_RECEIVED'
-  | 'REPORT_HANDLED';
+  | 'REPORT_HANDLED'
+  | 'REFUND_DUE';
 
 export type NotificationStatus = 'PENDING' | 'SENT' | 'FAILED' | 'READ';
